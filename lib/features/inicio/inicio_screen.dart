@@ -12,8 +12,11 @@ import '../cuentas/cuentas_providers.dart';
 import '../cuentas/cuentas_screen.dart';
 import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
+import '../../data/providers.dart';
 import '../movimientos/filtros_ui.dart';
 import '../movimientos/movimientos_providers.dart';
+import '../respaldo/respaldo_acciones.dart';
+import '../respaldo/respaldo_providers.dart';
 
 /// "¿Dónde está mi dinero?": saldo total, resumen del mes (RF-06) y desglose
 /// por cuenta. Tocar el resumen o una cuenta abre el historial filtrado.
@@ -66,6 +69,7 @@ class InicioScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (hayMovimientos == true) const _RecordatorioRespaldo(),
                 _ResumenMes(formato: formato),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
@@ -229,6 +233,80 @@ class _Cifra extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Con el modo "Teléfono + respaldo", recuerda respaldar cada semana.
+class _RecordatorioRespaldo extends ConsumerWidget {
+  const _RecordatorioRespaldo();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final estado = ref.watch(estadoRespaldoProvider).value;
+    final ahora =
+        DateTime.fromMillisecondsSinceEpoch(ref.watch(relojProvider)());
+    if (estado == null || !estado.debeRecordar(ahora)) {
+      return const SizedBox.shrink();
+    }
+    final dias = estado.diasDesdeUltimo(ahora);
+    return Card(
+      key: const Key('recordatorio_respaldo'),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      color: theme.colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.backup_outlined,
+                  color: theme.colorScheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        t.recordatorioRespaldoTitulo,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onTertiaryContainer,
+                        ),
+                      ),
+                      Text(
+                        dias == null
+                            ? t.recordatorioRespaldoNunca
+                            : t.recordatorioRespaldoDias(dias),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onTertiaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => AccionesRespaldo(context, ref).posponer(),
+                  child: Text(t.recordatorioMasTarde),
+                ),
+                TextButton(
+                  onPressed: () => context.go(Rutas.respaldo),
+                  child: Text(t.recordatorioRespaldar),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

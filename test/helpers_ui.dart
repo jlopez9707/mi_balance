@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mi_balance/app.dart';
 import 'package:mi_balance/core/settings/sesion_provider.dart';
@@ -54,6 +55,7 @@ Future<Escenario> montarApp(
   WidgetTester tester, {
   Future<void> Function(Escenario e)? preparar,
   bool guiaPendiente = false,
+  List<Override> overrides = const [],
 }) async {
   prepararPantalla(tester);
   final e = (await tester.runAsync(() async {
@@ -67,6 +69,7 @@ Future<Escenario> montarApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...overrides,
         databaseProvider.overrideWithValue(e.db),
         relojProvider.overrideWithValue(
           () => hoyEnPruebas.millisecondsSinceEpoch,

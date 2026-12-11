@@ -23,6 +23,10 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
         .read(ajustesRepositoryProvider)
         .guardar(ClavesAjustes.tema, mode.name);
   }
+
+  /// Tras restaurar un respaldo.
+  Future<void> recargar() async =>
+      state = await cargarTemaGuardado(ref.read(ajustesRepositoryProvider));
 }
 
 /// Lee el tema guardado; si no hay (o es inválido), usa el del sistema.

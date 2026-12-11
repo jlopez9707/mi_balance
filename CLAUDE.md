@@ -345,6 +345,28 @@ Archivos creados:
   historial filtrado (período + tipo + categoría). Barras ingresos vs. gastos por mes con tooltip del monto exacto.
 - 110 pruebas en verde.
 
+### Etapa 7 — Respaldo y ajustes ✅ (11/12/2026; probado en el teléfono)
+- Dependencias: `file_picker` (MIT), `share_plus` y `path_provider` (BSD-3).
+- **Formato del respaldo** (`RespaldoRepository`): JSON `{app: "mi_balance", formato: 1, esquema, creado_en, tablas}` con
+  **todas** las filas de las 7 tablas (borrados lógicos incluidos), columnas con su nombre de SQLite.
+  Nombre: `mi_balance_respaldo_AAAA-MM-DD.json`.
+  - `leer` valida sin tocar la base: app, versión (más nueva → "actualiza la app"), solo columnas conocidas y valores
+    int/texto/null (los nombres de columna van al SQL: un archivo manipulado no puede inyectar nada).
+  - `restaurar` **reemplaza todo** en una transacción (borra hijas→padres, inserta padres→hijas; categorías principales
+    antes que subcategorías). Con `foreign_keys = ON`, una referencia rota revierte todo. Si falta el libro activo, usa
+    el primero. Luego `markTablesUpdated` y se recargan sesión, tema y tamaño de letra.
+  - Cuando exista el esquema 2: migrar en `leer` las filas de respaldos con esquema 1 (hoy se rechazan como dañados).
+- `ArchivosRespaldo` (provider): guardar ("Guardar como" de Android), compartir (hoja de Android) y elegir archivo;
+  las pruebas lo reemplazan por uno falso. Nada sale del teléfono sin que el usuario elija destino.
+- **Modo de almacenamiento** (RF-16, `domain/recordatorio_respaldo.dart`): `soloLocal` (por defecto, sin recordatorios) o
+  `conRespaldo` (tarjeta en Inicio si nunca se respaldó o pasaron 7 días; "Más tarde" pospone 1 día).
+  Ajustes: `modo_almacenamiento`, `ultimo_respaldo`, `respaldo_pospuesto_hasta` (ms).
+- **Tamaño de letra** (RF-20): Pequeña 0,9 · Normal 1 · Grande 1,15 · Muy grande 1,3, multiplicado por el del sistema
+  (`MaterialApp.builder`). Se carga antes de `runApp` como el tema. Diálogo en Ajustes → Apariencia (se aplica al tocar).
+- Ajustes: nueva sección **Datos** → Respaldo y restauración (`/ajustes/respaldo`), con la fecha del último respaldo.
+- 126 pruebas en verde (ida y vuelta del respaldo con saldos idénticos, archivos inválidos/manipulados, restauración
+  desde la UI, recordatorio, tamaño de letra).
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)

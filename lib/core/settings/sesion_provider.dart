@@ -51,6 +51,10 @@ class SesionNotifier extends Notifier<Sesion> {
         guiaPendiente: true,
       );
 
+  /// Tras restaurar un respaldo: libro activo y estado según los datos nuevos.
+  Future<void> recargar() async =>
+      state = await cargarSesion(ref.read(ajustesRepositoryProvider));
+
   /// "Ver tutorial de nuevo": la guía vuelve a mostrarse.
   Future<void> reactivarGuia() => _guardarGuia(pendiente: true);
 

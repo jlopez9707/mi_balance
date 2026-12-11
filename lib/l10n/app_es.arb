@@ -314,5 +314,71 @@
       }
     }
   },
-  "reportesAyudaCategoria": "Toca una categoría para ver sus movimientos."
+  "reportesAyudaCategoria": "Toca una categoría para ver sus movimientos.",
+  "ajustesSeccionDatos": "Datos",
+  "ajustesRespaldo": "Respaldo y restauración",
+  "ajustesTamanoLetra": "Tamaño de letra",
+  "tamanoPequena": "Pequeña",
+  "tamanoNormal": "Normal",
+  "tamanoGrande": "Grande",
+  "tamanoMuyGrande": "Muy grande",
+  "tamanoVistaPrevia": "Así se verán los textos de la app.",
+  "respaldoIntro": "Tus datos están solo en este teléfono. Si lo pierdes, se daña o desinstalas la app, se pierden. Guarda un respaldo en Google Drive, en tu correo o en tu computadora.",
+  "respaldoModo": "Modo de almacenamiento",
+  "respaldoModoLocal": "Solo en este teléfono",
+  "respaldoModoLocalAyuda": "Sin recordatorios. Haz un respaldo cuando quieras.",
+  "respaldoModoConRespaldo": "Teléfono + respaldo",
+  "respaldoModoConRespaldoAyuda": "Te recordaremos hacer un respaldo cada semana.",
+  "respaldoCrear": "Hacer un respaldo",
+  "respaldoUltimo": "Último respaldo: {fecha}",
+  "@respaldoUltimo": {
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "respaldoNunca": "Aún no has hecho ningún respaldo.",
+  "respaldoGuardar": "Guardar en el teléfono",
+  "respaldoCompartir": "Enviar o compartir",
+  "respaldoCompartirAyuda": "Guárdalo en una carpeta del teléfono o envíalo a Google Drive, a tu correo o a otra persona.",
+  "respaldoGuardado": "Respaldo guardado",
+  "respaldoAsunto": "Respaldo de Mi Balance",
+  "respaldoRestaurarTitulo": "Restaurar",
+  "respaldoRestaurarAyuda": "Recupera tus datos desde un archivo de respaldo. Reemplaza todo lo que hay ahora en este teléfono.",
+  "respaldoRestaurar": "Restaurar desde un archivo",
+  "respaldoConfirmarTitulo": "¿Restaurar este respaldo?",
+  "respaldoConfirmarMensaje": "Respaldo del {fecha}: {movimientos, plural, =1{1 movimiento} other{{movimientos} movimientos}} en {cuentas, plural, =1{1 cuenta} other{{cuentas} cuentas}}.\n\nSe reemplazarán todos los datos actuales de este teléfono. Esto no se puede deshacer.",
+  "@respaldoConfirmarMensaje": {
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "movimientos": {
+        "type": "int"
+      },
+      "cuentas": {
+        "type": "int"
+      }
+    }
+  },
+  "respaldoRestaurarAccion": "Restaurar",
+  "respaldoRestaurado": "Datos restaurados",
+  "respaldoErrorNoEs": "Ese archivo no es un respaldo de Mi Balance.",
+  "respaldoErrorVersion": "Ese respaldo es de una versión más nueva de la app. Actualízala e inténtalo de nuevo.",
+  "respaldoErrorDanado": "El respaldo está dañado o incompleto. No se cambió nada.",
+  "respaldoErrorArchivo": "No se pudo leer o guardar el archivo.",
+  "recordatorioRespaldoTitulo": "Haz un respaldo",
+  "recordatorioRespaldoNunca": "Aún no tienes ningún respaldo de tus datos.",
+  "recordatorioRespaldoDias": "{dias, plural, =1{Tu último respaldo fue hace 1 día.} other{Tu último respaldo fue hace {dias} días.}}",
+  "@recordatorioRespaldoDias": {
+    "placeholders": {
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "recordatorioRespaldar": "Respaldar",
+  "recordatorioMasTarde": "Más tarde",
+  "aceptar": "Aceptar"
 }

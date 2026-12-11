@@ -20,6 +20,12 @@ class AjustesDao extends DatabaseAccessor<AppDatabase> with _$AjustesDaoMixin {
       .watchSingleOrNull()
       .map((a) => a?.valor);
 
+  Stream<Map<String, String>> observarVarias(Set<String> claves) =>
+      (select(ajustes)
+            ..where((a) => a.clave.isIn(claves) & a.eliminadoEn.isNull()))
+          .watch()
+          .map((filas) => {for (final a in filas) a.clave: a.valor});
+
   /// Inserta o actualiza el valor de [clave].
   Future<void> guardar({
     required String id,

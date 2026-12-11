@@ -777,4 +777,154 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reportesAyudaCategoria =>
       'Toca una categoría para ver sus movimientos.';
+
+  @override
+  String get ajustesSeccionDatos => 'Datos';
+
+  @override
+  String get ajustesRespaldo => 'Respaldo y restauración';
+
+  @override
+  String get ajustesTamanoLetra => 'Tamaño de letra';
+
+  @override
+  String get tamanoPequena => 'Pequeña';
+
+  @override
+  String get tamanoNormal => 'Normal';
+
+  @override
+  String get tamanoGrande => 'Grande';
+
+  @override
+  String get tamanoMuyGrande => 'Muy grande';
+
+  @override
+  String get tamanoVistaPrevia => 'Así se verán los textos de la app.';
+
+  @override
+  String get respaldoIntro =>
+      'Tus datos están solo en este teléfono. Si lo pierdes, se daña o desinstalas la app, se pierden. Guarda un respaldo en Google Drive, en tu correo o en tu computadora.';
+
+  @override
+  String get respaldoModo => 'Modo de almacenamiento';
+
+  @override
+  String get respaldoModoLocal => 'Solo en este teléfono';
+
+  @override
+  String get respaldoModoLocalAyuda =>
+      'Sin recordatorios. Haz un respaldo cuando quieras.';
+
+  @override
+  String get respaldoModoConRespaldo => 'Teléfono + respaldo';
+
+  @override
+  String get respaldoModoConRespaldoAyuda =>
+      'Te recordaremos hacer un respaldo cada semana.';
+
+  @override
+  String get respaldoCrear => 'Hacer un respaldo';
+
+  @override
+  String respaldoUltimo(String fecha) {
+    return 'Último respaldo: $fecha';
+  }
+
+  @override
+  String get respaldoNunca => 'Aún no has hecho ningún respaldo.';
+
+  @override
+  String get respaldoGuardar => 'Guardar en el teléfono';
+
+  @override
+  String get respaldoCompartir => 'Enviar o compartir';
+
+  @override
+  String get respaldoCompartirAyuda =>
+      'Guárdalo en una carpeta del teléfono o envíalo a Google Drive, a tu correo o a otra persona.';
+
+  @override
+  String get respaldoGuardado => 'Respaldo guardado';
+
+  @override
+  String get respaldoAsunto => 'Respaldo de Mi Balance';
+
+  @override
+  String get respaldoRestaurarTitulo => 'Restaurar';
+
+  @override
+  String get respaldoRestaurarAyuda =>
+      'Recupera tus datos desde un archivo de respaldo. Reemplaza todo lo que hay ahora en este teléfono.';
+
+  @override
+  String get respaldoRestaurar => 'Restaurar desde un archivo';
+
+  @override
+  String get respaldoConfirmarTitulo => '¿Restaurar este respaldo?';
+
+  @override
+  String respaldoConfirmarMensaje(String fecha, int movimientos, int cuentas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      movimientos,
+      locale: localeName,
+      other: '$movimientos movimientos',
+      one: '1 movimiento',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cuentas,
+      locale: localeName,
+      other: '$cuentas cuentas',
+      one: '1 cuenta',
+    );
+    return 'Respaldo del $fecha: $_temp0 en $_temp1.\n\nSe reemplazarán todos los datos actuales de este teléfono. Esto no se puede deshacer.';
+  }
+
+  @override
+  String get respaldoRestaurarAccion => 'Restaurar';
+
+  @override
+  String get respaldoRestaurado => 'Datos restaurados';
+
+  @override
+  String get respaldoErrorNoEs =>
+      'Ese archivo no es un respaldo de Mi Balance.';
+
+  @override
+  String get respaldoErrorVersion =>
+      'Ese respaldo es de una versión más nueva de la app. Actualízala e inténtalo de nuevo.';
+
+  @override
+  String get respaldoErrorDanado =>
+      'El respaldo está dañado o incompleto. No se cambió nada.';
+
+  @override
+  String get respaldoErrorArchivo => 'No se pudo leer o guardar el archivo.';
+
+  @override
+  String get recordatorioRespaldoTitulo => 'Haz un respaldo';
+
+  @override
+  String get recordatorioRespaldoNunca =>
+      'Aún no tienes ningún respaldo de tus datos.';
+
+  @override
+  String recordatorioRespaldoDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Tu último respaldo fue hace $dias días.',
+      one: 'Tu último respaldo fue hace 1 día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordatorioRespaldar => 'Respaldar';
+
+  @override
+  String get recordatorioMasTarde => 'Más tarde';
+
+  @override
+  String get aceptar => 'Aceptar';
 }

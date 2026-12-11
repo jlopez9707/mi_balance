@@ -773,4 +773,153 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportesAyudaCategoria =>
       'Tap a category to see its transactions.';
+
+  @override
+  String get ajustesSeccionDatos => 'Data';
+
+  @override
+  String get ajustesRespaldo => 'Backup and restore';
+
+  @override
+  String get ajustesTamanoLetra => 'Text size';
+
+  @override
+  String get tamanoPequena => 'Small';
+
+  @override
+  String get tamanoNormal => 'Normal';
+
+  @override
+  String get tamanoGrande => 'Large';
+
+  @override
+  String get tamanoMuyGrande => 'Extra large';
+
+  @override
+  String get tamanoVistaPrevia => 'This is how the app\'s text will look.';
+
+  @override
+  String get respaldoIntro =>
+      'Your data is only on this phone. If you lose it, it breaks or you uninstall the app, the data is lost. Keep a backup in Google Drive, your email or your computer.';
+
+  @override
+  String get respaldoModo => 'Storage mode';
+
+  @override
+  String get respaldoModoLocal => 'This phone only';
+
+  @override
+  String get respaldoModoLocalAyuda =>
+      'No reminders. Back up whenever you want.';
+
+  @override
+  String get respaldoModoConRespaldo => 'Phone + backup';
+
+  @override
+  String get respaldoModoConRespaldoAyuda =>
+      'We\'ll remind you to back up every week.';
+
+  @override
+  String get respaldoCrear => 'Make a backup';
+
+  @override
+  String respaldoUltimo(String fecha) {
+    return 'Last backup: $fecha';
+  }
+
+  @override
+  String get respaldoNunca => 'You haven\'t made any backup yet.';
+
+  @override
+  String get respaldoGuardar => 'Save to phone';
+
+  @override
+  String get respaldoCompartir => 'Send or share';
+
+  @override
+  String get respaldoCompartirAyuda =>
+      'Save it to a folder on your phone or send it to Google Drive, your email or someone else.';
+
+  @override
+  String get respaldoGuardado => 'Backup saved';
+
+  @override
+  String get respaldoAsunto => 'Mi Balance backup';
+
+  @override
+  String get respaldoRestaurarTitulo => 'Restore';
+
+  @override
+  String get respaldoRestaurarAyuda =>
+      'Recover your data from a backup file. It replaces everything currently on this phone.';
+
+  @override
+  String get respaldoRestaurar => 'Restore from a file';
+
+  @override
+  String get respaldoConfirmarTitulo => 'Restore this backup?';
+
+  @override
+  String respaldoConfirmarMensaje(String fecha, int movimientos, int cuentas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      movimientos,
+      locale: localeName,
+      other: '$movimientos transactions',
+      one: '1 transaction',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cuentas,
+      locale: localeName,
+      other: '$cuentas accounts',
+      one: '1 account',
+    );
+    return 'Backup from $fecha: $_temp0 in $_temp1.\n\nAll current data on this phone will be replaced. This can\'t be undone.';
+  }
+
+  @override
+  String get respaldoRestaurarAccion => 'Restore';
+
+  @override
+  String get respaldoRestaurado => 'Data restored';
+
+  @override
+  String get respaldoErrorNoEs => 'That file isn\'t a Mi Balance backup.';
+
+  @override
+  String get respaldoErrorVersion =>
+      'That backup is from a newer version of the app. Update it and try again.';
+
+  @override
+  String get respaldoErrorDanado =>
+      'The backup is damaged or incomplete. Nothing was changed.';
+
+  @override
+  String get respaldoErrorArchivo => 'The file couldn\'t be read or saved.';
+
+  @override
+  String get recordatorioRespaldoTitulo => 'Make a backup';
+
+  @override
+  String get recordatorioRespaldoNunca =>
+      'You don\'t have any backup of your data yet.';
+
+  @override
+  String recordatorioRespaldoDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Your last backup was $dias days ago.',
+      one: 'Your last backup was 1 day ago.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordatorioRespaldar => 'Back up';
+
+  @override
+  String get recordatorioMasTarde => 'Later';
+
+  @override
+  String get aceptar => 'OK';
 }

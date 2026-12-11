@@ -8,6 +8,7 @@ import 'repositories/configuracion_repository.dart';
 import 'repositories/cuentas_repository.dart';
 import 'repositories/libros_repository.dart';
 import 'repositories/movimientos_repository.dart';
+import 'repositories/respaldo_repository.dart';
 
 /// Base de datos única de la app. `main.dart` la sobrescribe con la instancia
 /// ya abierta; las pruebas, con una base en memoria.
@@ -42,4 +43,11 @@ final movimientosRepositoryProvider = Provider<MovimientosRepository>(
 
 final configuracionRepositoryProvider = Provider<ConfiguracionRepository>(
   (ref) => ConfiguracionRepository(ref.watch(databaseProvider)),
+);
+
+final respaldoRepositoryProvider = Provider<RespaldoRepository>(
+  (ref) => RespaldoRepository(
+    ref.watch(databaseProvider),
+    reloj: ref.watch(relojProvider),
+  ),
 );

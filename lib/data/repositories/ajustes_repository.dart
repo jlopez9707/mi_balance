@@ -11,6 +11,10 @@ abstract final class ClavesAjustes {
   static const tamanoFuente = 'tamano_fuente';
   static const ultimaCuenta = 'ultima_cuenta_id';
 
+  /// Último respaldo guardado o compartido (ms) y "más tarde" (ms).
+  static const ultimoRespaldo = 'ultimo_respaldo';
+  static const respaldoPospuestoHasta = 'respaldo_pospuesto_hasta';
+
   /// Guía del primer movimiento: [guiaPendiente] o [guiaVista].
   static const guiaPrimerMovimiento = 'guia_primer_movimiento';
   static const guiaPendiente = 'pendiente';
@@ -26,6 +30,10 @@ class AjustesRepository {
   Future<String?> leer(String clave) => _db.ajustesDao.leer(clave);
 
   Stream<String?> observar(String clave) => _db.ajustesDao.observar(clave);
+
+  /// Valores de varias claves a la vez (las que no existen no aparecen).
+  Stream<Map<String, String>> observarVarias(Set<String> claves) =>
+      _db.ajustesDao.observarVarias(claves);
 
   Future<void> guardar(String clave, String valor) => _db.ajustesDao.guardar(
         id: nuevoId(),

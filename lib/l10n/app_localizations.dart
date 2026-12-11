@@ -1519,6 +1519,240 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca una categoría para ver sus movimientos.'**
   String get reportesAyudaCategoria;
+
+  /// No description provided for @ajustesSeccionDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get ajustesSeccionDatos;
+
+  /// No description provided for @ajustesRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo y restauración'**
+  String get ajustesRespaldo;
+
+  /// No description provided for @ajustesTamanoLetra.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño de letra'**
+  String get ajustesTamanoLetra;
+
+  /// No description provided for @tamanoPequena.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeña'**
+  String get tamanoPequena;
+
+  /// No description provided for @tamanoNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get tamanoNormal;
+
+  /// No description provided for @tamanoGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get tamanoGrande;
+
+  /// No description provided for @tamanoMuyGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'Muy grande'**
+  String get tamanoMuyGrande;
+
+  /// No description provided for @tamanoVistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se verán los textos de la app.'**
+  String get tamanoVistaPrevia;
+
+  /// No description provided for @respaldoIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos están solo en este teléfono. Si lo pierdes, se daña o desinstalas la app, se pierden. Guarda un respaldo en Google Drive, en tu correo o en tu computadora.'**
+  String get respaldoIntro;
+
+  /// No description provided for @respaldoModo.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo de almacenamiento'**
+  String get respaldoModo;
+
+  /// No description provided for @respaldoModoLocal.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en este teléfono'**
+  String get respaldoModoLocal;
+
+  /// No description provided for @respaldoModoLocalAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin recordatorios. Haz un respaldo cuando quieras.'**
+  String get respaldoModoLocalAyuda;
+
+  /// No description provided for @respaldoModoConRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono + respaldo'**
+  String get respaldoModoConRespaldo;
+
+  /// No description provided for @respaldoModoConRespaldoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Te recordaremos hacer un respaldo cada semana.'**
+  String get respaldoModoConRespaldoAyuda;
+
+  /// No description provided for @respaldoCrear.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer un respaldo'**
+  String get respaldoCrear;
+
+  /// No description provided for @respaldoUltimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Último respaldo: {fecha}'**
+  String respaldoUltimo(String fecha);
+
+  /// No description provided for @respaldoNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has hecho ningún respaldo.'**
+  String get respaldoNunca;
+
+  /// No description provided for @respaldoGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en el teléfono'**
+  String get respaldoGuardar;
+
+  /// No description provided for @respaldoCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar o compartir'**
+  String get respaldoCompartir;
+
+  /// No description provided for @respaldoCompartirAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Guárdalo en una carpeta del teléfono o envíalo a Google Drive, a tu correo o a otra persona.'**
+  String get respaldoCompartirAyuda;
+
+  /// No description provided for @respaldoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo guardado'**
+  String get respaldoGuardado;
+
+  /// No description provided for @respaldoAsunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo de Mi Balance'**
+  String get respaldoAsunto;
+
+  /// No description provided for @respaldoRestaurarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get respaldoRestaurarTitulo;
+
+  /// No description provided for @respaldoRestaurarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Recupera tus datos desde un archivo de respaldo. Reemplaza todo lo que hay ahora en este teléfono.'**
+  String get respaldoRestaurarAyuda;
+
+  /// No description provided for @respaldoRestaurar.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar desde un archivo'**
+  String get respaldoRestaurar;
+
+  /// No description provided for @respaldoConfirmarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Restaurar este respaldo?'**
+  String get respaldoConfirmarTitulo;
+
+  /// No description provided for @respaldoConfirmarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo del {fecha}: {movimientos, plural, =1{1 movimiento} other{{movimientos} movimientos}} en {cuentas, plural, =1{1 cuenta} other{{cuentas} cuentas}}.\n\nSe reemplazarán todos los datos actuales de este teléfono. Esto no se puede deshacer.'**
+  String respaldoConfirmarMensaje(String fecha, int movimientos, int cuentas);
+
+  /// No description provided for @respaldoRestaurarAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get respaldoRestaurarAccion;
+
+  /// No description provided for @respaldoRestaurado.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos restaurados'**
+  String get respaldoRestaurado;
+
+  /// No description provided for @respaldoErrorNoEs.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no es un respaldo de Mi Balance.'**
+  String get respaldoErrorNoEs;
+
+  /// No description provided for @respaldoErrorVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese respaldo es de una versión más nueva de la app. Actualízala e inténtalo de nuevo.'**
+  String get respaldoErrorVersion;
+
+  /// No description provided for @respaldoErrorDanado.
+  ///
+  /// In es, this message translates to:
+  /// **'El respaldo está dañado o incompleto. No se cambió nada.'**
+  String get respaldoErrorDanado;
+
+  /// No description provided for @respaldoErrorArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer o guardar el archivo.'**
+  String get respaldoErrorArchivo;
+
+  /// No description provided for @recordatorioRespaldoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz un respaldo'**
+  String get recordatorioRespaldoTitulo;
+
+  /// No description provided for @recordatorioRespaldoNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes ningún respaldo de tus datos.'**
+  String get recordatorioRespaldoNunca;
+
+  /// No description provided for @recordatorioRespaldoDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =1{Tu último respaldo fue hace 1 día.} other{Tu último respaldo fue hace {dias} días.}}'**
+  String recordatorioRespaldoDias(int dias);
+
+  /// No description provided for @recordatorioRespaldar.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldar'**
+  String get recordatorioRespaldar;
+
+  /// No description provided for @recordatorioMasTarde.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get recordatorioMasTarde;
+
+  /// No description provided for @aceptar.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get aceptar;
 }
 
 class _AppLocalizationsDelegate
