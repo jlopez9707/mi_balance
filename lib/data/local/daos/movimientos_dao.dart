@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/enums.dart';
 import '../../../domain/filtro_movimientos.dart';
+import '../../../domain/reportes.dart';
 import '../../../domain/saldos.dart';
 import '../app_database.dart';
 
@@ -131,6 +132,80 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
         gastos: gastos,
       );
     });
+  }
+
+  /// Total por categoría principal de los movimientos de [tipo] (ingreso o
+  /// gasto) en [desde, hasta): las subcategorías suman a su principal y de
+  /// los divididos cuentan sus partes. De mayor a menor.
+  Stream<List<TotalCategoria>> observarPorCategoria(
+    String libroId, {
+    required TipoMovimiento tipo,
+    required int desde,
+    required int hasta,
+  }) {
+    const filtroMov = 'm.libro_id = ? AND m.eliminado_en IS NULL '
+        'AND m.tipo = ? AND m.fecha >= ? AND m.fecha < ?';
+    final vars = [
+      Variable.withString(libroId),
+      Variable.withString(tipo.name),
+      Variable.withInt(desde),
+      Variable.withInt(hasta),
+    ];
+    return customSelect(
+      'SELECT COALESCE(c.padre_id, c.id) AS categoria, SUM(x.monto) AS total '
+      'FROM ('
+      'SELECT m.categoria_id AS categoria_id, m.monto AS monto '
+      'FROM movimientos m WHERE $filtroMov AND m.dividido = 0 '
+      'UNION ALL '
+      'SELECT p.categoria_id, p.monto FROM movimiento_partes p '
+      'JOIN movimientos m ON m.id = p.movimiento_id '
+      'WHERE $filtroMov AND m.dividido = 1 AND p.eliminado_en IS NULL'
+      ') x JOIN categorias c ON c.id = x.categoria_id '
+      'GROUP BY COALESCE(c.padre_id, c.id) ORDER BY total DESC',
+      variables: [...vars, ...vars],
+      readsFrom: {movimientos, movimientoPartes, attachedDatabase.categorias},
+    ).watch().map(
+          (filas) => [
+            for (final f in filas)
+              TotalCategoria(
+                categoriaId: f.read<String>('categoria'),
+                total: f.read<int>('total'),
+              ),
+          ],
+        );
+  }
+
+  /// Ingresos y gastos de [desde, hasta) con su fecha (para agrupar por mes
+  /// en hora local, que SQLite no conoce).
+  Stream<List<MontoFechado>> observarMontosFechados(
+    String libroId, {
+    required int desde,
+    required int hasta,
+  }) {
+    final q = selectOnly(movimientos)
+      ..addColumns([movimientos.fecha, movimientos.tipo, movimientos.monto])
+      ..where(
+        movimientos.libroId.equals(libroId) &
+            movimientos.eliminadoEn.isNull() &
+            movimientos.tipo.isIn([
+              TipoMovimiento.ingreso.name,
+              TipoMovimiento.gasto.name,
+            ]) &
+            movimientos.fecha.isBiggerOrEqualValue(desde) &
+            movimientos.fecha.isSmallerThanValue(hasta),
+      );
+    return q.watch().map(
+          (filas) => [
+            for (final f in filas)
+              MontoFechado(
+                fecha: DateTime.fromMillisecondsSinceEpoch(
+                  f.read(movimientos.fecha)!,
+                ),
+                tipo: f.readWithConverter(movimientos.tipo)!,
+                monto: f.read(movimientos.monto)!,
+              ),
+          ],
+        );
   }
 
   /// Ids de una categoría y sus subcategorías (dos variables: el mismo id).

@@ -334,6 +334,17 @@ Archivos creados:
   solo en rutas raíz; submenús y formularios cierran normal).
 - 101 pruebas en verde (incluye botón atrás, filtros contra SQLite, resumen del mes, búsqueda, hoja de filtros, guía completa/omitida).
 
+### Etapa 6 — Reportes ✅ (11/12/2026; probado en el teléfono)
+- `fl_chart` 1.3 (MIT). Los montos se convierten a `double` **solo para dibujar**; cálculos y textos siguen con enteros.
+- `domain/reportes.dart`: `TotalCategoria`, `MontoFechado`, `TotalesMes`, `mesesDelGrafico` (6 meses hasta el mes elegido,
+  o los 12 del año), `agruparPorMes` (en hora local; SQLite no la conoce), `porcentajeEnDecimas` (enteros, redondeado).
+- `MovimientosDao.observarPorCategoria`: suma por **categoría principal** (subcategorías incluidas; de los divididos,
+  sus partes). `observarMontosFechados`: ingresos y gastos con fecha para agrupar por mes.
+- `features/reportes/`: período Mes/Año con flechas (`periodoReportesProvider`, independiente del de Inicio);
+  torta (dona) Gastos/Ingresos con total al centro y leyenda (monto, %, barra relativa); tocar una categoría abre el
+  historial filtrado (período + tipo + categoría). Barras ingresos vs. gastos por mes con tooltip del monto exacto.
+- 110 pruebas en verde.
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)

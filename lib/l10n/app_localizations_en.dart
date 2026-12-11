@@ -740,4 +740,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salirPresionaOtraVez => 'Press back again to exit';
+
+  @override
+  String get reportesMes => 'Month';
+
+  @override
+  String get reportesAnio => 'Year';
+
+  @override
+  String get reportesPorCategoria => 'By category';
+
+  @override
+  String get reportesIngresosVsGastos => 'Income vs. expenses';
+
+  @override
+  String get reportesSinGastos => 'No expenses in this period.';
+
+  @override
+  String get reportesSinIngresos => 'No income in this period.';
+
+  @override
+  String get reportesSinDatosMeses => 'No income or expenses in these months.';
+
+  @override
+  String get reportesTotal => 'Total';
+
+  @override
+  String reportesPorcentaje(String valor) {
+    return '$valor%';
+  }
+
+  @override
+  String get reportesAyudaCategoria =>
+      'Tap a category to see its transactions.';
 }

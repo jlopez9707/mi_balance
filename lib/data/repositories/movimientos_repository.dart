@@ -4,6 +4,7 @@ import '../../core/utils/ids.dart';
 import '../../core/utils/reloj.dart';
 import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
+import '../../domain/reportes.dart';
 import '../../domain/reglas.dart';
 import '../../domain/saldos.dart';
 import '../local/app_database.dart';
@@ -77,6 +78,32 @@ class MovimientosRepository {
     FiltroMovimientos filtro,
   ) =>
       _db.movimientosDao.observarTotales(libroId, filtro);
+
+  /// Reporte por categoría (RF-08): [tipo] es ingreso o gasto.
+  Stream<List<TotalCategoria>> observarPorCategoria(
+    String libroId, {
+    required TipoMovimiento tipo,
+    required Periodo periodo,
+  }) =>
+      _db.movimientosDao.observarPorCategoria(
+        libroId,
+        tipo: tipo,
+        desde: periodo.desde.millisecondsSinceEpoch,
+        hasta: periodo.hasta.millisecondsSinceEpoch,
+      );
+
+  /// Ingresos y gastos por mes (RF-08).
+  Stream<List<TotalesMes>> observarPorMes(
+    String libroId,
+    List<Periodo> meses,
+  ) =>
+      _db.movimientosDao
+          .observarMontosFechados(
+            libroId,
+            desde: meses.first.desde.millisecondsSinceEpoch,
+            hasta: meses.last.hasta.millisecondsSinceEpoch,
+          )
+          .map((montos) => agruparPorMes(montos, meses));
 
   Stream<bool> observarHayMovimientos(String libroId) =>
       _db.movimientosDao.observarHayMovimientos(libroId);

@@ -1459,6 +1459,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Presiona atrás otra vez para salir'**
   String get salirPresionaOtraVez;
+
+  /// No description provided for @reportesMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get reportesMes;
+
+  /// No description provided for @reportesAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get reportesAnio;
+
+  /// No description provided for @reportesPorCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get reportesPorCategoria;
+
+  /// No description provided for @reportesIngresosVsGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos vs. gastos'**
+  String get reportesIngresosVsGastos;
+
+  /// No description provided for @reportesSinGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay gastos en este período.'**
+  String get reportesSinGastos;
+
+  /// No description provided for @reportesSinIngresos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ingresos en este período.'**
+  String get reportesSinIngresos;
+
+  /// No description provided for @reportesSinDatosMeses.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ingresos ni gastos en estos meses.'**
+  String get reportesSinDatosMeses;
+
+  /// No description provided for @reportesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get reportesTotal;
+
+  /// No description provided for @reportesPorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'{valor} %'**
+  String reportesPorcentaje(String valor);
+
+  /// No description provided for @reportesAyudaCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una categoría para ver sus movimientos.'**
+  String get reportesAyudaCategoria;
 }
 
 class _AppLocalizationsDelegate

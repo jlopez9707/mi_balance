@@ -743,4 +743,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get salirPresionaOtraVez => 'Presiona atrás otra vez para salir';
+
+  @override
+  String get reportesMes => 'Mes';
+
+  @override
+  String get reportesAnio => 'Año';
+
+  @override
+  String get reportesPorCategoria => 'Por categoría';
+
+  @override
+  String get reportesIngresosVsGastos => 'Ingresos vs. gastos';
+
+  @override
+  String get reportesSinGastos => 'No hay gastos en este período.';
+
+  @override
+  String get reportesSinIngresos => 'No hay ingresos en este período.';
+
+  @override
+  String get reportesSinDatosMeses =>
+      'No hay ingresos ni gastos en estos meses.';
+
+  @override
+  String get reportesTotal => 'Total';
+
+  @override
+  String reportesPorcentaje(String valor) {
+    return '$valor %';
+  }
+
+  @override
+  String get reportesAyudaCategoria =>
+      'Toca una categoría para ver sus movimientos.';
 }

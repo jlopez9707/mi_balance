@@ -226,5 +226,15 @@
   "guiaCategoriaTexto": "This shows where your money goes. If a category has subcategories, they appear below when you tap it.",
   "guiaGuardarTitulo": "Save",
   "guiaGuardarTexto": "The account balance updates by itself. You can edit or delete the transaction from the history.",
-  "salirPresionaOtraVez": "Press back again to exit"
+  "salirPresionaOtraVez": "Press back again to exit",
+  "reportesMes": "Month",
+  "reportesAnio": "Year",
+  "reportesPorCategoria": "By category",
+  "reportesIngresosVsGastos": "Income vs. expenses",
+  "reportesSinGastos": "No expenses in this period.",
+  "reportesSinIngresos": "No income in this period.",
+  "reportesSinDatosMeses": "No income or expenses in these months.",
+  "reportesTotal": "Total",
+  "reportesPorcentaje": "{valor}%",
+  "reportesAyudaCategoria": "Tap a category to see its transactions."
 }
