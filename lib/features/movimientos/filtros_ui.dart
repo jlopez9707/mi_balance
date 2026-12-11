@@ -87,9 +87,10 @@ class SelectorPeriodo extends StatelessWidget {
               : InkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: onTapEtiqueta,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: etiqueta,
+                  // Mínimo de 48 dp para tocar con comodidad (accesibilidad).
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Center(child: etiqueta),
                   ),
                 ),
         ),

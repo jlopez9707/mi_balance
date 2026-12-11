@@ -20,6 +20,28 @@ void main() {
       );
     });
 
+    test('monto máximo: se acepta el límite, no uno más (ni en ajustes)', () {
+      void gasto(int monto) => validarMovimiento(
+            tipo: TipoMovimiento.gasto,
+            monto: monto,
+            cuentaId: 'c',
+            categoriaId: 'cat',
+          );
+      expect(() => gasto(montoMaximo), returnsNormally);
+      expect(
+        () => gasto(montoMaximo + 1),
+        incumple(MotivoInvalido.montoDemasiadoGrande),
+      );
+      expect(
+        () => validarMovimiento(
+          tipo: TipoMovimiento.ajuste,
+          monto: -montoMaximo - 1,
+          cuentaId: 'c',
+        ),
+        incumple(MotivoInvalido.montoDemasiadoGrande),
+      );
+    });
+
     test('monto debe ser positivo', () {
       expect(
         () => validarMovimiento(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Teclado numérico con operaciones para el monto (RF-19).
 /// Envía teclas: dígitos, '.', '+', '−', '×', '÷', '⌫', 'C'.
 class TecladoCalculadora extends StatelessWidget {
@@ -23,8 +25,21 @@ class TecladoCalculadora extends StatelessWidget {
     ['.', '0', '⌫', '+'],
   ];
 
+  /// Lo que lee TalkBack en las teclas que son símbolos.
+  static String? descripcion(String tecla, AppLocalizations t) =>
+      switch (tecla) {
+        '÷' => t.teclaEntre,
+        '×' => t.teclaPor,
+        '−' => t.teclaMenos,
+        '+' => t.teclaMas,
+        '⌫' => t.teclaBorrar,
+        '.' => t.teclaDecimal,
+        _ => null,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final esquema = Theme.of(context).colorScheme;
     return Material(
       color: esquema.surfaceContainerHigh,
@@ -35,14 +50,20 @@ class TecladoCalculadora extends StatelessWidget {
           children: [
             Row(
               children: [
-                TextButton(
-                  key: const Key('tecla_C'),
-                  onPressed: () => onTecla('C'),
-                  child: const Text('C'),
+                Semantics(
+                  label: t.teclaBorrarTodo,
+                  button: true,
+                  excludeSemantics: true,
+                  child: TextButton(
+                    key: const Key('tecla_C'),
+                    onPressed: () => onTecla('C'),
+                    child: const Text('C'),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(
                   key: const Key('tecla_ocultar'),
+                  tooltip: t.teclaOcultar,
                   icon: const Icon(Icons.keyboard_arrow_down),
                   onPressed: onOcultar,
                 ),
@@ -56,6 +77,7 @@ class TecladoCalculadora extends StatelessWidget {
                       child: _Tecla(
                         tecla: tecla,
                         etiqueta: tecla == '.' ? separadorDecimal : tecla,
+                        descripcion: descripcion(tecla, t),
                         habilitada: tecla != '.' || permitirDecimales,
                         esOperador: '÷×−+'.contains(tecla),
                         onTap: () => onTecla(tecla),
@@ -78,11 +100,13 @@ class _Tecla extends StatelessWidget {
     required this.habilitada,
     required this.esOperador,
     required this.onTap,
+    this.descripcion,
     this.onLongPress,
   });
 
   final String tecla;
   final String etiqueta;
+  final String? descripcion;
   final bool habilitada;
   final bool esOperador;
   final VoidCallback onTap;
@@ -93,7 +117,7 @@ class _Tecla extends StatelessWidget {
     final theme = Theme.of(context);
     final color =
         esOperador ? theme.colorScheme.primary : theme.colorScheme.onSurface;
-    return Padding(
+    final boton = Padding(
       padding: const EdgeInsets.all(3),
       child: Material(
         color: esOperador
@@ -120,6 +144,14 @@ class _Tecla extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (descripcion == null) return boton;
+    return Semantics(
+      label: descripcion,
+      button: true,
+      enabled: habilitada,
+      excludeSemantics: true,
+      child: boton,
     );
   }
 }

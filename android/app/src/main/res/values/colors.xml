@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Verde de la marca (semilla del tema, #0F9D7A). -->
+    <color name="ic_launcher_background">#0F9D7A</color>
+    <color name="splash_background">#0F9D7A</color>
+</resources>

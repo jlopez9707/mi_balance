@@ -1753,6 +1753,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aceptar'**
   String get aceptar;
+
+  /// No description provided for @errMontoDemasiadoGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'El monto es demasiado grande.'**
+  String get errMontoDemasiadoGrande;
+
+  /// No description provided for @teclaEntre.
+  ///
+  /// In es, this message translates to:
+  /// **'entre'**
+  String get teclaEntre;
+
+  /// No description provided for @teclaPor.
+  ///
+  /// In es, this message translates to:
+  /// **'por'**
+  String get teclaPor;
+
+  /// No description provided for @teclaMenos.
+  ///
+  /// In es, this message translates to:
+  /// **'menos'**
+  String get teclaMenos;
+
+  /// No description provided for @teclaMas.
+  ///
+  /// In es, this message translates to:
+  /// **'más'**
+  String get teclaMas;
+
+  /// No description provided for @teclaBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get teclaBorrar;
+
+  /// No description provided for @teclaBorrarTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar todo'**
+  String get teclaBorrarTodo;
+
+  /// No description provided for @teclaDecimal.
+  ///
+  /// In es, this message translates to:
+  /// **'coma decimal'**
+  String get teclaDecimal;
+
+  /// No description provided for @teclaOcultar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar teclado'**
+  String get teclaOcultar;
+
+  /// No description provided for @movQuitarParte.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar parte'**
+  String get movQuitarParte;
 }
 
 class _AppLocalizationsDelegate

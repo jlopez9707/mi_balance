@@ -16,6 +16,19 @@ enum MotivoInvalido {
   referenciaNoEncontrada,
   otroLibro,
   subcategoriaDeSubcategoria,
+  montoDemasiadoGrande,
+}
+
+/// Monto máximo de un movimiento, parte o saldo inicial, en unidad mínima
+/// (999.999.999.999,99 con 2 decimales). Así ni millones de movimientos
+/// sumados desbordan los enteros de 64 bits de SQLite.
+const montoMaximo = 99999999999999;
+
+/// Lanza [MotivoInvalido.montoDemasiadoGrande] si |[monto]| > [montoMaximo].
+void validarTamanoMonto(int monto) {
+  if (monto.abs() > montoMaximo) {
+    throw const ReglaIncumplida(MotivoInvalido.montoDemasiadoGrande);
+  }
 }
 
 /// Se lanza cuando una operación incumple una regla de negocio.
@@ -39,6 +52,8 @@ void validarMovimiento({
   List<int> montosPartes = const [],
 }) {
   final dividido = montosPartes.isNotEmpty;
+  validarTamanoMonto(monto);
+  montosPartes.forEach(validarTamanoMonto);
 
   // Regla 2: monto siempre positivo (salvo ajustes, que llevan signo).
   if (tipo == TipoMovimiento.ajuste) {

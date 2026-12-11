@@ -927,4 +927,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aceptar => 'Aceptar';
+
+  @override
+  String get errMontoDemasiadoGrande => 'El monto es demasiado grande.';
+
+  @override
+  String get teclaEntre => 'entre';
+
+  @override
+  String get teclaPor => 'por';
+
+  @override
+  String get teclaMenos => 'menos';
+
+  @override
+  String get teclaMas => 'más';
+
+  @override
+  String get teclaBorrar => 'Borrar';
+
+  @override
+  String get teclaBorrarTodo => 'Borrar todo';
+
+  @override
+  String get teclaDecimal => 'coma decimal';
+
+  @override
+  String get teclaOcultar => 'Ocultar teclado';
+
+  @override
+  String get movQuitarParte => 'Quitar parte';
 }

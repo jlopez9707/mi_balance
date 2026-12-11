@@ -275,5 +275,15 @@
   "recordatorioRespaldoDias": "{dias, plural, =1{Your last backup was 1 day ago.} other{Your last backup was {dias} days ago.}}",
   "recordatorioRespaldar": "Back up",
   "recordatorioMasTarde": "Later",
-  "aceptar": "OK"
+  "aceptar": "OK",
+  "errMontoDemasiadoGrande": "The amount is too large.",
+  "teclaEntre": "divided by",
+  "teclaPor": "times",
+  "teclaMenos": "minus",
+  "teclaMas": "plus",
+  "teclaBorrar": "Delete",
+  "teclaBorrarTodo": "Clear all",
+  "teclaDecimal": "decimal point",
+  "teclaOcultar": "Hide keypad",
+  "movQuitarParte": "Remove part"
 }

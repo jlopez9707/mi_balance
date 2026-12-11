@@ -380,5 +380,15 @@
   },
   "recordatorioRespaldar": "Respaldar",
   "recordatorioMasTarde": "Más tarde",
-  "aceptar": "Aceptar"
+  "aceptar": "Aceptar",
+  "errMontoDemasiadoGrande": "El monto es demasiado grande.",
+  "teclaEntre": "entre",
+  "teclaPor": "por",
+  "teclaMenos": "menos",
+  "teclaMas": "más",
+  "teclaBorrar": "Borrar",
+  "teclaBorrarTodo": "Borrar todo",
+  "teclaDecimal": "coma decimal",
+  "teclaOcultar": "Ocultar teclado",
+  "movQuitarParte": "Quitar parte"
 }

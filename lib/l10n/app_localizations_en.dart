@@ -922,4 +922,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aceptar => 'OK';
+
+  @override
+  String get errMontoDemasiadoGrande => 'The amount is too large.';
+
+  @override
+  String get teclaEntre => 'divided by';
+
+  @override
+  String get teclaPor => 'times';
+
+  @override
+  String get teclaMenos => 'minus';
+
+  @override
+  String get teclaMas => 'plus';
+
+  @override
+  String get teclaBorrar => 'Delete';
+
+  @override
+  String get teclaBorrarTodo => 'Clear all';
+
+  @override
+  String get teclaDecimal => 'decimal point';
+
+  @override
+  String get teclaOcultar => 'Hide keypad';
+
+  @override
+  String get movQuitarParte => 'Remove part';
 }

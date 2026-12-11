@@ -193,7 +193,7 @@ en `movimientos`: `tipo_tasa_id`, `tasa_valor`, `tasa_moneda_ref_id`, `monto_des
 
 ## 9. Estado actual
 
-### Etapa 0 — Base del proyecto ✅ (11/12/2026; firma del release pospuesta a la etapa 8)
+### Etapa 0 — Base del proyecto ✅ (11/12/2026; firma del release hecha en la etapa 8)
 Archivos creados:
 - `pubspec.yaml` (mínimo; dependencias se agregan con `flutter pub add` para obtener versiones actuales)
 - `analysis_options.yaml`, `l10n.yaml`, `.gitignore` (excluye `android/key.properties`, `*.jks`, `*.keystore`)
@@ -218,7 +218,7 @@ Archivos creados:
   HyperOS exige activar "Instalar vía USB" en Opciones de desarrollador. adb: `/opt/homebrew/share/android-commandlinetools/platform-tools/adb`.
   El puerto de conexión cambia al bloquear/reactivar: con el teléfono **desbloqueado**, `adb mdns services` muestra el
   `_adb-tls-connect` correcto (el emparejamiento se conserva; no hace falta volver a vincular).
-- Commit "Etapa 0: base del proyecto" hecho. Pendiente: firma del release (etapa 8).
+- Commit "Etapa 0: base del proyecto" hecho. La firma del release se hizo en la etapa 8.
 
 **Nota original:** no se pudo compilar desde la sesión de planificación (sin acceso a Flutter/pub.dev). Puede requerir ajustes menores
 (p. ej. la generación de l10n si la versión de Flutter es antigua).
@@ -367,40 +367,45 @@ Archivos creados:
 - 126 pruebas en verde (ida y vuelta del respaldo con saldos idénticos, archivos inválidos/manipulados, restauración
   desde la UI, recordatorio, tamaño de letra).
 
+### Etapa 8 — Pulido y release ✅ (11/12/2026; APK firmado probado en el teléfono)
+- **Firma:** `build.gradle.kts` lee `android/key.properties` (ignorado por Git) → clave en `~/claves/mi_balance.jks`
+  (alias `mi_balance`). Sin ese archivo, el release se firma con la clave de depuración y Gradle lo avisa.
+  La contraseña la escribe solo el autor (decisión del autor). **Guardar copia de la clave y la contraseña fuera del Mac.**
+- R8 (`isMinifyEnabled`, `isShrinkResources`) y versión **1.0.0+1**. `flutter build apk --release --split-per-abi`:
+  arm64 22,5 MB (antes 66 MB universal).
+- **Icono** adaptativo vectorial (billetera blanca sobre `#0F9D7A`, decisión del autor) + monocromo (Android 13+):
+  `res/drawable/ic_launcher_foreground.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. Se borraron los PNG de Flutter.
+- **Arranque:** verde con la billetera (`launch_background.xml` en Android 8–11; `values-v31` splash del sistema en 12+).
+- **Monto máximo** `montoMaximo` = 99.999.999.999.999 (unidad mínima) en movimientos, partes y saldo inicial
+  (evita desbordar SQLite al sumar). `MotivoInvalido.montoDemasiadoGrande`.
+- **Rendimiento:** `test/data/rendimiento_test.dart` con 10.000 movimientos: todas las consultas < 15 ms en el Mac.
+- **Migraciones:** `test/drift/mi_balance/migraciones_test.dart` verifica que el esquema coincide con
+  `drift_schemas/` (pasos para la fase 2 en el comentario del archivo).
+- **Accesibilidad:** `test/features/accesibilidad_test.dart` (etiquetas, toque ≥ 48 dp y contraste, claro y oscuro).
+  TalkBack lee las teclas de la calculadora (÷ × − + ⌫ C) y los botones de solo icono tienen descripción.
+- Aviso de compilación sobre `CupertinoIcons`: viene de una dependencia; no afecta a Android.
+- APK firmado con la clave del autor (CN=Mi Balance, O=javi9707, C=VE). Al pasar de la clave de depuración a la
+  definitiva, Android lo instaló como app nueva (se pierden los datos previos: restaurar desde un respaldo).
+  Desde ahora las actualizaciones firmadas con esta clave conservan los datos.
+- 138 pruebas en verde.
+
+**MVP terminado.** Siguiente: mejoras que pida el autor y luego la fase 2.
+
 ---
 
-## 10. Próximos pasos inmediatos (en tu Mac / VS Code)
+## 10. Cómo compilar e instalar
 
-### 10.1 Preparar VS Code
-1. Abrir la carpeta: `code ~/proyectos/Personales/mi_balance`
-2. Extensiones: **Flutter** y **Dart** (Dart Code). Opcional: **Claude Code** para seguir con la IA dentro del editor.
-3. Verificar el entorno: `flutter doctor -v` (Flutter, Android SDK, licencias aceptadas, dispositivo/emulador).
-
-### 10.2 Completar la etapa 0
 ```bash
 cd ~/proyectos/Personales/mi_balance
-
-# Genera solo android/ (no sobrescribe archivos existentes)
-flutter create --org com.javi9707 --project-name mi_balance --platforms android .
-
-flutter pub add flutter_riverpod go_router
-flutter pub add -d flutter_lints
-
-flutter analyze
-flutter test
-flutter run
+flutter analyze && flutter test
+flutter build apk --release --split-per-abi      # firma con ~/claves/mi_balance.jks vía android/key.properties
+adb -s <ip:puerto> install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Luego, tareas pendientes de la etapa 0:
-- [ ] En `android/app/build.gradle.kts`: cambiar `applicationId` y `namespace` a **`com.javi9707.finanzas`**
-      (flutter create pone `com.javi9707.mi_balance`) y mover `MainActivity.kt` al paquete correspondiente
-      (`android/app/src/main/kotlin/com/javi9707/finanzas/`), actualizando su línea `package`.
-- [ ] En `android/app/src/main/AndroidManifest.xml`: `android:label="Mi Balance"` y `android:allowBackup="false"`
-      (respeta "solo local" por defecto).
-- [ ] `minSdk` = 26 (Android 8) en `build.gradle.kts`.
-- [ ] Firma del release: crear keystore (`keytool -genkey -v -keystore ~/claves/mi_balance.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mi_balance`),
-      `android/key.properties` (ignorado por Git) y `signingConfigs { release { ... } }` en `build.gradle.kts`.
-- [ ] `git init && git add . && git commit -m "Etapa 0: base del proyecto"`
+- Antes de cada versión publicada: subir `version` en `pubspec.yaml` (`1.0.1+2`, etc.).
+- Cambios en tablas: subir `schemaVersion`, `dart run drift_dev make-migrations` y seguir los pasos de
+  `test/drift/mi_balance/migraciones_test.dart`.
+- `adb`: `/opt/homebrew/share/android-commandlinetools/platform-tools/adb` (ver notas de la etapa 0 sobre el puerto).
 
 ---
 

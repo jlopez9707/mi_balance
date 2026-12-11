@@ -13,5 +13,6 @@ String mensajeRegla(MotivoInvalido motivo, AppLocalizations t) =>
       MotivoInvalido.partesNoSuman => t.errPartesNoSuman,
       MotivoInvalido.divisionConUnaParte => t.errDivisionConUnaParte,
       MotivoInvalido.parteNoPositiva => t.errParteNoPositiva,
+      MotivoInvalido.montoDemasiadoGrande => t.errMontoDemasiadoGrande,
       _ => t.errorGuardar,
     };

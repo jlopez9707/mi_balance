@@ -851,6 +851,7 @@ class _EditorPartes extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
+                  tooltip: t.movQuitarParte,
                   icon: const Icon(Icons.close),
                   onPressed: partes.length > 2 ? () => onQuitar(parte) : null,
                 ),

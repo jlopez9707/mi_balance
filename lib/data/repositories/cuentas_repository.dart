@@ -57,6 +57,7 @@ class CuentasRepository {
     /// Sin valor, la cuenta va al final de la lista.
     int? orden,
   }) async {
+    validarTamanoMonto(saldoInicial);
     final id = nuevoId();
     final ahora = _reloj();
     orden ??= await _db.cuentasDao.maxOrden(libroId) + 1;
@@ -88,20 +89,22 @@ class CuentasRepository {
     Value<String?> icono = const Value.absent(),
     Value<int?> color = const Value.absent(),
     int? orden,
-  }) =>
-      _db.cuentasDao.actualizar(
-        id,
-        CuentasCompanion(
-          nombre: Value.absentIfNull(nombre),
-          tipo: Value.absentIfNull(tipo),
-          saldoInicial: Value.absentIfNull(saldoInicial),
-          incluirEnTotal: Value.absentIfNull(incluirEnTotal),
-          icono: icono,
-          color: color,
-          orden: Value.absentIfNull(orden),
-          actualizadoEn: Value(_reloj()),
-        ),
-      );
+  }) {
+    if (saldoInicial != null) validarTamanoMonto(saldoInicial);
+    return _db.cuentasDao.actualizar(
+      id,
+      CuentasCompanion(
+        nombre: Value.absentIfNull(nombre),
+        tipo: Value.absentIfNull(tipo),
+        saldoInicial: Value.absentIfNull(saldoInicial),
+        incluirEnTotal: Value.absentIfNull(incluirEnTotal),
+        icono: icono,
+        color: color,
+        orden: Value.absentIfNull(orden),
+        actualizadoEn: Value(_reloj()),
+      ),
+    );
+  }
 
   Future<void> archivar(String id, {bool archivada = true}) =>
       _db.cuentasDao.actualizar(

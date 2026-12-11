@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/enums.dart';
+import '../../domain/reglas.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/dinero.dart';
 import '../utils/dinero_entrada.dart';
@@ -66,6 +67,7 @@ class CampoMonto extends StatelessWidget {
         if (monto == null || (!permitirNegativo && monto < 0)) {
           return t.montoInvalido;
         }
+        if (monto.abs() > montoMaximo) return t.errMontoDemasiadoGrande;
         return null;
       },
     );
