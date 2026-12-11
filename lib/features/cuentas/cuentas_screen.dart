@@ -81,13 +81,12 @@ class _Lista extends StatelessWidget {
             ),
           ),
         ),
-        for (final c in activas) _FilaCuenta(item: c, formato: formato),
+        for (final c in activas) FilaCuenta(item: c, formato: formato),
         if (archivadas.isNotEmpty)
           ExpansionTile(
             title: Text(t.archivadas(archivadas.length)),
             children: [
-              for (final c in archivadas)
-                _FilaCuenta(item: c, formato: formato),
+              for (final c in archivadas) FilaCuenta(item: c, formato: formato),
             ],
           ),
       ],
@@ -95,11 +94,20 @@ class _Lista extends StatelessWidget {
   }
 }
 
-class _FilaCuenta extends StatelessWidget {
-  const _FilaCuenta({required this.item, required this.formato});
+/// Cuenta con icono, tipo y saldo. Al tocarla abre su edición.
+class FilaCuenta extends StatelessWidget {
+  const FilaCuenta({
+    super.key,
+    required this.item,
+    required this.formato,
+    this.desdeInicio = false,
+  });
 
   final CuentaConSaldo item;
   final FormatoMoneda formato;
+
+  /// Desde Inicio se abre en pantalla completa (sin cambiar a Ajustes).
+  final bool desdeInicio;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +132,9 @@ class _FilaCuenta extends StatelessWidget {
           color: item.saldo < 0 ? AppTheme.gasto : null,
         ),
       ),
-      onTap: () => context.go(Rutas.cuenta(cuenta.id)),
+      onTap: () => desdeInicio
+          ? context.push(Rutas.cuentaDesdeInicio(cuenta.id))
+          : context.go(Rutas.cuenta(cuenta.id)),
     );
   }
 }

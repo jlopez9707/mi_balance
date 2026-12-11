@@ -24,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAjustes => 'Settings';
 
   @override
-  String get nuevoMovimiento => 'New';
+  String get nuevoMovimiento => 'New transaction';
 
   @override
   String get proximamente => 'Coming in the next stage';
@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inicioVacioMensaje =>
-      'Tap “New” to record your first income or expense.';
+      'Tap the + button to record your first income or expense.';
 
   @override
   String get movimientosVacioTitulo => 'Your history is empty';
@@ -380,8 +380,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn it off for accounts you don\'t want to add up, like long-term savings.';
 
   @override
-  String get cuentaSaldoInicialEditarAyuda =>
-      'What the account had before your first transaction.';
+  String get cuentaSaldoEditarAyuda =>
+      'If you change it, a balance adjustment for the difference will be recorded.';
+
+  @override
+  String cuentaAjustePrevio(String monto) {
+    return 'A $monto adjustment will be recorded.';
+  }
 
   @override
   String get cuentaEliminarTitulo => 'Delete account?';
@@ -455,4 +460,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get categoriasVaciasMensaje =>
       'Tap “New category” to create the first one.';
+
+  @override
+  String get movNuevo => 'New transaction';
+
+  @override
+  String get movEditar => 'Edit transaction';
+
+  @override
+  String get movGasto => 'Expense';
+
+  @override
+  String get movIngreso => 'Income';
+
+  @override
+  String get movTransferencia => 'Transfer';
+
+  @override
+  String get movAjuste => 'Balance adjustment';
+
+  @override
+  String get movDividido => 'Split';
+
+  @override
+  String movDivididoEn(int cantidad) {
+    return 'Split into $cantidad categories';
+  }
+
+  @override
+  String get movCuenta => 'Account';
+
+  @override
+  String get movDesde => 'From';
+
+  @override
+  String get movHacia => 'To';
+
+  @override
+  String get movCategoria => 'Category';
+
+  @override
+  String get movFecha => 'Date';
+
+  @override
+  String get movNota => 'Note (optional)';
+
+  @override
+  String get movHoy => 'Today';
+
+  @override
+  String get movAyer => 'Yesterday';
+
+  @override
+  String get movDividir => 'Split into several categories';
+
+  @override
+  String get movAgregarParte => 'Add part';
+
+  @override
+  String get movParteMonto => 'Amount';
+
+  @override
+  String movFaltaAsignar(String monto) {
+    return '$monto left to assign';
+  }
+
+  @override
+  String movSobraAsignar(String monto) {
+    return '$monto over';
+  }
+
+  @override
+  String get movTodoAsignado => 'All assigned';
+
+  @override
+  String get movGuardado => 'Transaction saved';
+
+  @override
+  String get movEliminarTitulo => 'Delete transaction?';
+
+  @override
+  String get movEliminarMensaje => 'This can\'t be undone.';
+
+  @override
+  String get movEliminado => 'Transaction deleted';
+
+  @override
+  String get movSinCuentaDestino => 'Create another account to make transfers.';
+
+  @override
+  String get movVerTodos => 'See all';
+
+  @override
+  String get movRecientes => 'Recent transactions';
+
+  @override
+  String get errMontoNoPositivo => 'Enter an amount greater than zero.';
+
+  @override
+  String get errFaltaCategoria => 'Choose a category.';
+
+  @override
+  String get errFaltaCuentaDestino => 'Choose the destination account.';
+
+  @override
+  String get errMismaCuenta =>
+      'Source and destination accounts must be different.';
+
+  @override
+  String get errPartesNoSuman => 'The parts must add up to the total amount.';
+
+  @override
+  String get errDivisionConUnaParte => 'Split into at least 2 parts.';
+
+  @override
+  String get errParteNoPositiva =>
+      'Each part needs an amount greater than zero and a category.';
+
+  @override
+  String get errCalculo => 'Check the operation: it can\'t be calculated.';
+
+  @override
+  String get inicioAdministrar => 'Manage';
 }

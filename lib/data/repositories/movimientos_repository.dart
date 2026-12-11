@@ -60,6 +60,12 @@ class MovimientosRepository {
   Future<List<MovimientoParte>> partesDe(String movimientoId) =>
       _db.movimientosDao.partesDe(movimientoId);
 
+  Stream<List<Movimiento>> observarRecientes(String libroId, {int? limite}) =>
+      _db.movimientosDao.observarRecientes(libroId, limite: limite);
+
+  Stream<bool> observarHayMovimientos(String libroId) =>
+      _db.movimientosDao.observarHayMovimientos(libroId);
+
   Stream<List<Movimiento>> observarPeriodo(
     String libroId, {
     required DateTime desde,
@@ -122,6 +128,31 @@ class MovimientosRepository {
       ahora: ahora,
     );
   }
+
+  /// Lleva el saldo calculado de la cuenta a [saldoNuevo] registrando un
+  /// movimiento de tipo `ajuste` por la diferencia (con signo), fechado ahora.
+  /// El saldo inicial no se toca. Devuelve la diferencia (0 = sin ajuste).
+  Future<int> ajustarSaldo({
+    required String libroId,
+    required String cuentaId,
+    required int saldoNuevo,
+  }) =>
+      _db.transaction(() async {
+        await _cuentas.exigir(cuentaId, libroId);
+        final saldos = await _cuentas.saldos(libroId);
+        final diferencia = saldoNuevo - saldos.saldoDe(cuentaId);
+        if (diferencia == 0) return 0;
+        await crear(
+          DatosMovimiento(
+            libroId: libroId,
+            tipo: TipoMovimiento.ajuste,
+            fecha: DateTime.fromMillisecondsSinceEpoch(_reloj()),
+            cuentaId: cuentaId,
+            monto: diferencia,
+          ),
+        );
+        return diferencia;
+      });
 
   /// Borrado lógico (la confirmación la pide la UI).
   Future<void> eliminar(String id) =>

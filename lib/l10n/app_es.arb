@@ -5,10 +5,10 @@
   "navMovimientos": "Movimientos",
   "navReportes": "Reportes",
   "navAjustes": "Ajustes",
-  "nuevoMovimiento": "Nuevo",
+  "nuevoMovimiento": "Nuevo movimiento",
   "proximamente": "Disponible en la próxima etapa",
   "inicioVacioTitulo": "Aún no hay movimientos",
-  "inicioVacioMensaje": "Toca «Nuevo» para registrar tu primer ingreso o gasto.",
+  "inicioVacioMensaje": "Toca el botón + para registrar tu primer ingreso o gasto.",
   "movimientosVacioTitulo": "Tu historial está vacío",
   "movimientosVacioMensaje": "Aquí verás todos tus ingresos, gastos y transferencias.",
   "reportesVacioTitulo": "Sin datos todavía",
@@ -128,7 +128,13 @@
   "cuentaArchivadaEtiqueta": "Archivada",
   "cuentaIncluirEnTotal": "Incluir en el saldo total",
   "cuentaIncluirEnTotalAyuda": "Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.",
-  "cuentaSaldoInicialEditarAyuda": "Lo que tenía la cuenta antes de tu primer movimiento.",
+  "cuentaSaldoEditarAyuda": "Si lo cambias, se registrará un ajuste de saldo por la diferencia.",
+  "cuentaAjustePrevio": "Se registrará un ajuste de {monto}.",
+  "@cuentaAjustePrevio": {
+    "placeholders": {
+      "monto": {"type": "String", "example": "+Bs. 100,00"}
+    }
+  },
   "cuentaEliminarTitulo": "¿Eliminar la cuenta?",
   "cuentaEliminarMensaje": "Si tiene movimientos, se archivará en lugar de eliminarse para no perder tu historial.",
   "cuentaEliminada": "Cuenta eliminada",
@@ -164,5 +170,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "movNuevo": "Nuevo movimiento",
+  "movEditar": "Editar movimiento",
+  "movGasto": "Gasto",
+  "movIngreso": "Ingreso",
+  "movTransferencia": "Transferencia",
+  "movAjuste": "Ajuste de saldo",
+  "movDividido": "Dividido",
+  "movDivididoEn": "Dividido en {cantidad} categorías",
+  "movCuenta": "Cuenta",
+  "movDesde": "Desde",
+  "movHacia": "Hacia",
+  "movCategoria": "Categoría",
+  "movFecha": "Fecha",
+  "movNota": "Nota (opcional)",
+  "movHoy": "Hoy",
+  "movAyer": "Ayer",
+  "movDividir": "Dividir en varias categorías",
+  "movAgregarParte": "Agregar parte",
+  "movParteMonto": "Monto",
+  "movFaltaAsignar": "Falta asignar {monto}",
+  "movSobraAsignar": "Sobra {monto}",
+  "movTodoAsignado": "Todo asignado",
+  "movGuardado": "Movimiento guardado",
+  "movEliminarTitulo": "¿Eliminar el movimiento?",
+  "movEliminarMensaje": "Esta acción no se puede deshacer.",
+  "movEliminado": "Movimiento eliminado",
+  "movSinCuentaDestino": "Crea otra cuenta para poder hacer transferencias.",
+  "movVerTodos": "Ver todos",
+  "movRecientes": "Últimos movimientos",
+  "errMontoNoPositivo": "Escribe un monto mayor que cero.",
+  "errFaltaCategoria": "Elige una categoría.",
+  "errFaltaCuentaDestino": "Elige la cuenta de destino.",
+  "errMismaCuenta": "La cuenta de origen y la de destino deben ser distintas.",
+  "errPartesNoSuman": "Las partes deben sumar el monto total.",
+  "errDivisionConUnaParte": "Divide en al menos 2 partes.",
+  "errParteNoPositiva": "Cada parte debe tener un monto mayor que cero y una categoría.",
+  "errCalculo": "Revisa la operación: no se puede calcular.",
+  "@movDivididoEn": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "@movFaltaAsignar": {
+    "placeholders": {
+      "monto": {
+        "type": "String"
+      }
+    }
+  },
+  "@movSobraAsignar": {
+    "placeholders": {
+      "monto": {
+        "type": "String"
+      }
+    }
+  },
+  "inicioAdministrar": "Administrar"
 }

@@ -10,6 +10,7 @@ import '../../features/cuentas/cuenta_form_screen.dart';
 import '../../features/cuentas/cuentas_screen.dart';
 import '../../features/inicio/inicio_screen.dart';
 import '../../features/moneda/moneda_screen.dart';
+import '../../features/movimientos/movimiento_form_screen.dart';
 import '../../features/movimientos/movimientos_screen.dart';
 import '../../features/onboarding/bienvenida_screen.dart';
 import '../../features/onboarding/configuracion_screen.dart';
@@ -23,6 +24,11 @@ abstract final class Rutas {
   static const configuracion = '/configuracion';
   static const tutorial = '/tutorial';
   static const inicio = '/inicio';
+  static String movimientoNuevo([
+    TipoMovimiento tipo = TipoMovimiento.gasto,
+  ]) =>
+      '/movimiento/nuevo?tipo=${tipo.name}';
+  static String movimiento(String id) => '/movimiento/$id';
   static const movimientos = '/movimientos';
   static const reportes = '/reportes';
   static const ajustes = '/ajustes';
@@ -30,6 +36,7 @@ abstract final class Rutas {
   static const cuentas = '/ajustes/cuentas';
   static const cuentaNueva = '/ajustes/cuentas/nueva';
   static String cuenta(String id) => '/ajustes/cuentas/$id';
+  static String cuentaDesdeInicio(String id) => '/cuenta/$id';
   static const categorias = '/ajustes/categorias';
   static String categoriaNueva(TipoCategoria tipo, {String? padreId}) => Uri(
         path: '/ajustes/categorias/nueva',
@@ -70,6 +77,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.configuracion,
         builder: (context, state) => const ConfiguracionScreen(),
+      ),
+      // Fuera de la barra inferior: pantalla completa.
+      GoRoute(
+        path: '/movimiento/nuevo',
+        builder: (context, state) => MovimientoFormScreen(
+          tipoInicial: TipoMovimiento.values
+                  .asNameMap()[state.uri.queryParameters['tipo']] ??
+              TipoMovimiento.gasto,
+        ),
+      ),
+      GoRoute(
+        path: '/movimiento/:id',
+        builder: (context, state) =>
+            MovimientoFormScreen(movimientoId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/cuenta/:id',
+        builder: (context, state) =>
+            CuentaFormScreen(cuentaId: state.pathParameters['id']),
       ),
       GoRoute(
         path: Rutas.tutorial,

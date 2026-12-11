@@ -282,6 +282,36 @@ Archivos creados:
 - Pruebas de UI: el montaje registra un desmontaje automático antes de cerrar la base (si no, la prueba se cuelga).
 - 60 pruebas en verde (incluye UI: crear cuenta, eliminar cuenta, crear subcategoría, reinicio de Ajustes).
 
+### Etapa 4 — Movimientos ✅ (11/12/2026; probado en el teléfono)
+- `core/utils/calculadora.dart`: `evaluarExpresion` exacta (fracciones `BigInt`, redondeo mitad alejándose de cero),
+  `aplicarTecla`, `expresionDesdeMonto`. Precedencia × ÷ sobre + −; operador final se ignora.
+- `features/movimientos/movimiento_form_screen.dart` (rutas `/movimiento/nuevo?tipo=` y `/movimiento/:id`, fuera de la barra):
+  tipo Gasto/Ingreso/Transferencia, monto con `TecladoCalculadora` (ocultable), cuentas en chips (recuerda la última:
+  `ClavesAjustes.ultimaCuenta`), categorías en cuadrícula + chips de subcategoría, dividir (partes con "falta asignar"),
+  fecha, nota; al editar, eliminar con confirmación. Errores de `ReglaIncumplida` → `mensajes.dart`.
+- Pestaña Movimientos: lista agrupada por día (`fila_movimiento.dart`: `FilaMovimiento`, `agruparPorDia`, `etiquetaDia`),
+  **paginada de 30 en 30** con carga automática al acercarse al final (`limiteMovimientosProvider` Notifier +
+  `movimientosProvider` → `PaginaMovimientos{movimientos, hayMas}`; pide límite+1 para saber si hay más).
+- **Inicio** (decisión del autor): saldo total + **desglose por cuenta activa** (`FilaCuenta(desdeInicio: true)` abre
+  `/cuenta/:id` a pantalla completa, sin cambiar a Ajustes) + "Administrar" → Ajustes → Cuentas + aviso de primer uso
+  mientras no haya movimientos (`hayMovimientosProvider`). Sin lista de últimos movimientos.
+- `catalogoProvider` (cuentas y categorías por id).
+- **Saldo de una cuenta al editarla** (decisión del autor): el campo "Saldo actual" muestra el saldo **calculado**; si se cambia,
+  `MovimientosRepository.ajustarSaldo` registra un movimiento `ajuste` por la diferencia (fechado ahora, visible en el historial,
+  no cuenta en la ganancia). El saldo inicial solo se fija al crear la cuenta; ya no se edita.
+- Pruebas de UI: `test/helpers_ui.dart` (`montarApp(preparar:)`, `asentar`, `tocar`, `desmontar`). Reglas:
+  no usar `pumpAndSettle` con datos que cargan en tiempo real (los indicadores de carga nunca se asientan);
+  **cargar datos con `preparar` antes de montar** (escribir con la app montada se bloquea);
+  leer la base solo después de `desmontar`; valores de pestañas fuera de vista con `skipOffstage: false`.
+- Textos que no caben con letra grande → `Expanded` + `ellipsis`/salto de línea (las pruebas usan una fuente ancha y lo detectan).
+- **Botón "+" único** (decisión del autor): vive en `HomeShell` (`BotonNuevoMovimiento`), fijo al deslizar entre Inicio,
+  Movimientos y Reportes; oculto en Ajustes (sus pantallas tienen su propio botón). **Solo icono**: con texto parecía crear
+  una cuenta o un reporte; "Nuevo movimiento" queda como tooltip/TalkBack.
+- Ajustes en el historial: "+" verde si suben el saldo, "−" rojo si lo bajan; al editarlos se conserva el signo.
+- No usar `dart fix --apply`: migra todo a `material_ui` y lo añade al pubspec (migración pospuesta).
+- 84 pruebas en verde (incluye UI: gasto con calculadora, transferencia, dividido, editar/eliminar, validación,
+  desglose en Inicio, paginación del historial).
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)

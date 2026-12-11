@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @nuevoMovimiento.
   ///
   /// In es, this message translates to:
-  /// **'Nuevo'**
+  /// **'Nuevo movimiento'**
   String get nuevoMovimiento;
 
   /// No description provided for @proximamente.
@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioVacioMensaje.
   ///
   /// In es, this message translates to:
-  /// **'Toca «Nuevo» para registrar tu primer ingreso o gasto.'**
+  /// **'Toca el botón + para registrar tu primer ingreso o gasto.'**
   String get inicioVacioMensaje;
 
   /// No description provided for @movimientosVacioTitulo.
@@ -806,11 +806,17 @@ abstract class AppLocalizations {
   /// **'Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.'**
   String get cuentaIncluirEnTotalAyuda;
 
-  /// No description provided for @cuentaSaldoInicialEditarAyuda.
+  /// No description provided for @cuentaSaldoEditarAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Lo que tenía la cuenta antes de tu primer movimiento.'**
-  String get cuentaSaldoInicialEditarAyuda;
+  /// **'Si lo cambias, se registrará un ajuste de saldo por la diferencia.'**
+  String get cuentaSaldoEditarAyuda;
+
+  /// No description provided for @cuentaAjustePrevio.
+  ///
+  /// In es, this message translates to:
+  /// **'Se registrará un ajuste de {monto}.'**
+  String cuentaAjustePrevio(String monto);
 
   /// No description provided for @cuentaEliminarTitulo.
   ///
@@ -943,6 +949,234 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca «Nueva categoría» para crear la primera.'**
   String get categoriasVaciasMensaje;
+
+  /// No description provided for @movNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo movimiento'**
+  String get movNuevo;
+
+  /// No description provided for @movEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar movimiento'**
+  String get movEditar;
+
+  /// No description provided for @movGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get movGasto;
+
+  /// No description provided for @movIngreso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get movIngreso;
+
+  /// No description provided for @movTransferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get movTransferencia;
+
+  /// No description provided for @movAjuste.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajuste de saldo'**
+  String get movAjuste;
+
+  /// No description provided for @movDividido.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividido'**
+  String get movDividido;
+
+  /// No description provided for @movDivididoEn.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividido en {cantidad} categorías'**
+  String movDivididoEn(int cantidad);
+
+  /// No description provided for @movCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get movCuenta;
+
+  /// No description provided for @movDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get movDesde;
+
+  /// No description provided for @movHacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacia'**
+  String get movHacia;
+
+  /// No description provided for @movCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get movCategoria;
+
+  /// No description provided for @movFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get movFecha;
+
+  /// No description provided for @movNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota (opcional)'**
+  String get movNota;
+
+  /// No description provided for @movHoy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get movHoy;
+
+  /// No description provided for @movAyer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get movAyer;
+
+  /// No description provided for @movDividir.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividir en varias categorías'**
+  String get movDividir;
+
+  /// No description provided for @movAgregarParte.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar parte'**
+  String get movAgregarParte;
+
+  /// No description provided for @movParteMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get movParteMonto;
+
+  /// No description provided for @movFaltaAsignar.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta asignar {monto}'**
+  String movFaltaAsignar(String monto);
+
+  /// No description provided for @movSobraAsignar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobra {monto}'**
+  String movSobraAsignar(String monto);
+
+  /// No description provided for @movTodoAsignado.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo asignado'**
+  String get movTodoAsignado;
+
+  /// No description provided for @movGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimiento guardado'**
+  String get movGuardado;
+
+  /// No description provided for @movEliminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar el movimiento?'**
+  String get movEliminarTitulo;
+
+  /// No description provided for @movEliminarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer.'**
+  String get movEliminarMensaje;
+
+  /// No description provided for @movEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimiento eliminado'**
+  String get movEliminado;
+
+  /// No description provided for @movSinCuentaDestino.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea otra cuenta para poder hacer transferencias.'**
+  String get movSinCuentaDestino;
+
+  /// No description provided for @movVerTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get movVerTodos;
+
+  /// No description provided for @movRecientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos movimientos'**
+  String get movRecientes;
+
+  /// No description provided for @errMontoNoPositivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un monto mayor que cero.'**
+  String get errMontoNoPositivo;
+
+  /// No description provided for @errFaltaCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una categoría.'**
+  String get errFaltaCategoria;
+
+  /// No description provided for @errFaltaCuentaDestino.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la cuenta de destino.'**
+  String get errFaltaCuentaDestino;
+
+  /// No description provided for @errMismaCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta de origen y la de destino deben ser distintas.'**
+  String get errMismaCuenta;
+
+  /// No description provided for @errPartesNoSuman.
+  ///
+  /// In es, this message translates to:
+  /// **'Las partes deben sumar el monto total.'**
+  String get errPartesNoSuman;
+
+  /// No description provided for @errDivisionConUnaParte.
+  ///
+  /// In es, this message translates to:
+  /// **'Divide en al menos 2 partes.'**
+  String get errDivisionConUnaParte;
+
+  /// No description provided for @errParteNoPositiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada parte debe tener un monto mayor que cero y una categoría.'**
+  String get errParteNoPositiva;
+
+  /// No description provided for @errCalculo.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la operación: no se puede calcular.'**
+  String get errCalculo;
+
+  /// No description provided for @inicioAdministrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrar'**
+  String get inicioAdministrar;
 }
 
 class _AppLocalizationsDelegate

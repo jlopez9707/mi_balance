@@ -38,6 +38,9 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
   String? _icono;
   int? _color;
   Cuenta? _cuenta;
+
+  /// Saldo calculado al abrir la cuenta para editarla.
+  int _saldoActual = 0;
   bool _cargando = true;
   bool _guardando = false;
 
@@ -57,13 +60,15 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
       setState(() => _cargando = false);
       return;
     }
-    final cuenta =
-        await ref.read(cuentasRepositoryProvider).porId(widget.cuentaId!);
+    final repo = ref.read(cuentasRepositoryProvider);
+    final cuenta = await repo.porId(widget.cuentaId!);
     if (!mounted) return;
     if (cuenta == null) {
       context.pop();
       return;
     }
+    final saldos = await repo.saldos(cuenta.libroId);
+    if (!mounted) return;
     setState(() {
       _cuenta = cuenta;
       _nombre.text = cuenta.nombre;
@@ -72,9 +77,9 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
       _incluirEnTotal = cuenta.incluirEnTotal;
       _icono = cuenta.icono;
       _color = cuenta.color;
+      _saldoActual = saldos.saldoDe(cuenta.id);
       if (moneda != null) {
-        _saldo.text =
-            CampoMonto.textoInicial(cuenta.saldoInicial, moneda.formato);
+        _saldo.text = CampoMonto.textoInicial(_saldoActual, moneda.formato);
       }
       _cargando = false;
     });
@@ -117,15 +122,21 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
           color: _color,
         );
       } else {
+        // El saldo inicial no se edita: si cambia el saldo actual, se
+        // registra un ajuste por la diferencia (queda en el historial).
         await repo.editar(
           _cuenta!.id,
           nombre: _nombre.text.trim(),
           tipo: _tipo,
-          saldoInicial: saldo,
           incluirEnTotal: _incluirEnTotal,
           icono: Value(_icono),
           color: Value(_color),
         );
+        await ref.read(movimientosRepositoryProvider).ajustarSaldo(
+              libroId: _cuenta!.libroId,
+              cuentaId: _cuenta!.id,
+              saldoNuevo: saldo,
+            );
       }
       if (mounted) context.pop();
     });
@@ -165,6 +176,16 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
       );
       context.pop();
     });
+  }
+
+  /// Al editar, avisa del ajuste que se registrará si cambia el saldo.
+  String _ayudaSaldo(AppLocalizations t, FormatoMoneda formato, String texto) {
+    if (_esNueva) return t.cuentaSaldoAyuda;
+    final nuevo = parsearMontoEscrito(texto, formato.decimales);
+    final diferencia = nuevo == null ? 0 : nuevo - _saldoActual;
+    if (diferencia == 0) return t.cuentaSaldoEditarAyuda;
+    final monto = formatearMonto(diferencia, formato);
+    return t.cuentaAjustePrevio(diferencia > 0 ? '+$monto' : monto);
   }
 
   @override
@@ -234,13 +255,14 @@ class _CuentaFormScreenState extends ConsumerState<CuentaFormScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  CampoMonto(
-                    controller: _saldo,
-                    formato: formato,
-                    etiqueta: t.cuentaSaldoInicial,
-                    ayuda: _esNueva
-                        ? t.cuentaSaldoAyuda
-                        : t.cuentaSaldoInicialEditarAyuda,
+                  ValueListenableBuilder(
+                    valueListenable: _saldo,
+                    builder: (context, valor, _) => CampoMonto(
+                      controller: _saldo,
+                      formato: formato,
+                      etiqueta: t.cuentaSaldoInicial,
+                      ayuda: _ayudaSaldo(t, formato, valor.text),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SwitchListTile(

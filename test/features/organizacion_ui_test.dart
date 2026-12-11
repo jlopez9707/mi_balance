@@ -1,68 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_balance/app.dart';
-import 'package:mi_balance/core/settings/sesion_provider.dart';
-import 'package:mi_balance/data/providers.dart';
 
-import '../data/helpers.dart';
+import 'package:mi_balance/domain/enums.dart';
 
-/// App configurada sobre el escenario de prueba (Bs. 100,00 en efectivo).
-Future<Escenario> montar(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.75;
-  addTearDown(tester.view.reset);
-  tester.platformDispatcher.localesTestValue = const [Locale('es')];
-  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-
-  final e = (await tester.runAsync(Escenario.crear))!;
-  addTearDown(() => tester.runAsync(e.db.close));
-  // Se ejecuta antes que el cierre (orden inverso): desmonta la app para
-  // cerrar las consultas observadas, o el cierre de la base se bloquea.
-  addTearDown(() async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump();
-  });
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(e.db),
-        sesionInicialProvider.overrideWithValue(
-          Sesion(libroActivoId: e.libroId, bienvenidaVista: true),
-        ),
-      ],
-      child: const MiBalanceApp(),
-    ),
-  );
-  await asentar(tester);
-  return e;
-}
-
-/// Deja correr la base en tiempo real y luego redibuja.
-Future<void> asentar(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pumpAndSettle();
-  }
-}
-
-Future<void> tocar(WidgetTester tester, Finder f) async {
-  await tester.tap(f);
-  await asentar(tester);
-}
-
-/// Desmonta la app para cerrar consultas observadas antes de leer la base.
-Future<void> desmontar(WidgetTester tester) async {
-  await tester.pumpWidget(const SizedBox());
-  await tester.pumpAndSettle();
-}
+import '../helpers_ui.dart';
 
 void main() {
   testWidgets('crear una cuenta la muestra con su saldo y suma al total',
       (tester) async {
-    final e = await montar(tester);
+    final e = await montarApp(tester);
     await tocar(tester, find.text('Ajustes'));
     await tocar(tester, find.text('Cuentas'));
 
@@ -85,9 +31,45 @@ void main() {
     expect(cuentas!.map((c) => c.nombre), contains('Ahorros'));
   });
 
+  testWidgets('editar el saldo actual registra un ajuste por la diferencia',
+      (tester) async {
+    // Efectivo: saldo inicial 100 + ingreso 50 = 150.
+    final e = await montarApp(
+      tester,
+      preparar: (e) => e.movimientos.crear(e.ingreso(5000, cuenta: e.efectivo)),
+    );
+    await tocar(tester, find.text('Ajustes'));
+    await tocar(tester, find.text('Cuentas'));
+    await tocar(tester, find.widgetWithText(ListTile, 'Bs. 150,00'));
+
+    final campoSaldo = find.widgetWithText(TextFormField, 'Saldo actual');
+    expect(
+      tester.widget<TextFormField>(campoSaldo).controller!.text,
+      '150,00',
+    );
+    await tester.enterText(campoSaldo, '200');
+    await tester.pump();
+    expect(find.text('Se registrará un ajuste de +Bs. 50,00.'), findsOneWidget);
+    await tocar(tester, find.text('Guardar'));
+
+    expect(find.text('Bs. 200,00'), findsWidgets);
+    expect(find.text('Bs. 150,00'), findsNothing);
+
+    await desmontar(tester);
+    final resultado = await tester.runAsync(() async {
+      final cuenta = await e.cuentas.porId(e.efectivo);
+      final movs = await e.db.select(e.db.movimientos).get();
+      return (cuenta!, movs);
+    });
+    final (cuenta, movs) = resultado!;
+    expect(cuenta.saldoInicial, 10000); // no cambia
+    final ajustes = movs.where((m) => m.tipo == TipoMovimiento.ajuste);
+    expect(ajustes.map((m) => m.monto), [5000]);
+  });
+
   testWidgets('eliminar una cuenta sin movimientos la quita de la lista',
       (tester) async {
-    await montar(tester);
+    await montarApp(tester);
     await tocar(tester, find.text('Ajustes'));
     await tocar(tester, find.text('Cuentas'));
     await tocar(tester, find.text('Banco').first);
@@ -104,7 +86,7 @@ void main() {
 
   testWidgets('agregar una subcategoría la muestra bajo su principal',
       (tester) async {
-    final e = await montar(tester);
+    final e = await montarApp(tester);
     await tocar(tester, find.text('Ajustes'));
     await tocar(tester, find.text('Categorías'));
 
@@ -132,7 +114,7 @@ void main() {
 
   testWidgets('al salir de un submenú de Ajustes, Ajustes vuelve a su raíz',
       (tester) async {
-    await montar(tester);
+    await montarApp(tester);
     await tocar(tester, find.text('Ajustes'));
     await tocar(tester, find.text('Cuentas'));
     expect(find.text('Saldo total'), findsOneWidget);

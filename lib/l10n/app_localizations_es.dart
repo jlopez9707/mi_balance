@@ -24,7 +24,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navAjustes => 'Ajustes';
 
   @override
-  String get nuevoMovimiento => 'Nuevo';
+  String get nuevoMovimiento => 'Nuevo movimiento';
 
   @override
   String get proximamente => 'Disponible en la próxima etapa';
@@ -34,7 +34,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioVacioMensaje =>
-      'Toca «Nuevo» para registrar tu primer ingreso o gasto.';
+      'Toca el botón + para registrar tu primer ingreso o gasto.';
 
   @override
   String get movimientosVacioTitulo => 'Tu historial está vacío';
@@ -382,8 +382,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.';
 
   @override
-  String get cuentaSaldoInicialEditarAyuda =>
-      'Lo que tenía la cuenta antes de tu primer movimiento.';
+  String get cuentaSaldoEditarAyuda =>
+      'Si lo cambias, se registrará un ajuste de saldo por la diferencia.';
+
+  @override
+  String cuentaAjustePrevio(String monto) {
+    return 'Se registrará un ajuste de $monto.';
+  }
 
   @override
   String get cuentaEliminarTitulo => '¿Eliminar la cuenta?';
@@ -457,4 +462,127 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get categoriasVaciasMensaje =>
       'Toca «Nueva categoría» para crear la primera.';
+
+  @override
+  String get movNuevo => 'Nuevo movimiento';
+
+  @override
+  String get movEditar => 'Editar movimiento';
+
+  @override
+  String get movGasto => 'Gasto';
+
+  @override
+  String get movIngreso => 'Ingreso';
+
+  @override
+  String get movTransferencia => 'Transferencia';
+
+  @override
+  String get movAjuste => 'Ajuste de saldo';
+
+  @override
+  String get movDividido => 'Dividido';
+
+  @override
+  String movDivididoEn(int cantidad) {
+    return 'Dividido en $cantidad categorías';
+  }
+
+  @override
+  String get movCuenta => 'Cuenta';
+
+  @override
+  String get movDesde => 'Desde';
+
+  @override
+  String get movHacia => 'Hacia';
+
+  @override
+  String get movCategoria => 'Categoría';
+
+  @override
+  String get movFecha => 'Fecha';
+
+  @override
+  String get movNota => 'Nota (opcional)';
+
+  @override
+  String get movHoy => 'Hoy';
+
+  @override
+  String get movAyer => 'Ayer';
+
+  @override
+  String get movDividir => 'Dividir en varias categorías';
+
+  @override
+  String get movAgregarParte => 'Agregar parte';
+
+  @override
+  String get movParteMonto => 'Monto';
+
+  @override
+  String movFaltaAsignar(String monto) {
+    return 'Falta asignar $monto';
+  }
+
+  @override
+  String movSobraAsignar(String monto) {
+    return 'Sobra $monto';
+  }
+
+  @override
+  String get movTodoAsignado => 'Todo asignado';
+
+  @override
+  String get movGuardado => 'Movimiento guardado';
+
+  @override
+  String get movEliminarTitulo => '¿Eliminar el movimiento?';
+
+  @override
+  String get movEliminarMensaje => 'Esta acción no se puede deshacer.';
+
+  @override
+  String get movEliminado => 'Movimiento eliminado';
+
+  @override
+  String get movSinCuentaDestino =>
+      'Crea otra cuenta para poder hacer transferencias.';
+
+  @override
+  String get movVerTodos => 'Ver todos';
+
+  @override
+  String get movRecientes => 'Últimos movimientos';
+
+  @override
+  String get errMontoNoPositivo => 'Escribe un monto mayor que cero.';
+
+  @override
+  String get errFaltaCategoria => 'Elige una categoría.';
+
+  @override
+  String get errFaltaCuentaDestino => 'Elige la cuenta de destino.';
+
+  @override
+  String get errMismaCuenta =>
+      'La cuenta de origen y la de destino deben ser distintas.';
+
+  @override
+  String get errPartesNoSuman => 'Las partes deben sumar el monto total.';
+
+  @override
+  String get errDivisionConUnaParte => 'Divide en al menos 2 partes.';
+
+  @override
+  String get errParteNoPositiva =>
+      'Cada parte debe tener un monto mayor que cero y una categoría.';
+
+  @override
+  String get errCalculo => 'Revisa la operación: no se puede calcular.';
+
+  @override
+  String get inicioAdministrar => 'Administrar';
 }

@@ -22,6 +22,29 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
             ))
           .get();
 
+  /// Movimientos vigentes del libro, más recientes primero.
+  Stream<List<Movimiento>> observarRecientes(String libroId, {int? limite}) {
+    final q = select(movimientos)
+      ..where((m) => m.libroId.equals(libroId) & m.eliminadoEn.isNull())
+      ..orderBy([
+        (m) => OrderingTerm.desc(m.fecha),
+        (m) => OrderingTerm.desc(m.id),
+      ]);
+    if (limite != null) q.limit(limite);
+    return q.watch();
+  }
+
+  /// ¿El libro tiene al menos un movimiento vigente?
+  Stream<bool> observarHayMovimientos(String libroId) {
+    final filtro =
+        movimientos.libroId.equals(libroId) & movimientos.eliminadoEn.isNull();
+    final q = selectOnly(movimientos)
+      ..addColumns([movimientos.id])
+      ..where(filtro)
+      ..limit(1);
+    return q.watch().map((filas) => filas.isNotEmpty);
+  }
+
   /// Movimientos vigentes de un período [desde, hasta), más recientes primero.
   Stream<List<Movimiento>> observarPeriodo(
     String libroId, {

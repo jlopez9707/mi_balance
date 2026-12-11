@@ -9,6 +9,7 @@ abstract final class ClavesAjustes {
   static const onboardingVisto = 'onboarding_visto';
   static const modoAlmacenamiento = 'modo_almacenamiento';
   static const tamanoFuente = 'tamano_fuente';
+  static const ultimaCuenta = 'ultima_cuenta_id';
 }
 
 class AjustesRepository {

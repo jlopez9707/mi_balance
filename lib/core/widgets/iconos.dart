@@ -67,6 +67,10 @@ abstract final class Iconos {
     'premio': Icons.emoji_events,
     'trabajo': Icons.business_center,
     'etiqueta': Icons.label,
+    // Tipos de movimiento sin categoría
+    'transferencia': Icons.swap_horiz,
+    'dividido': Icons.call_split,
+    'ajuste': Icons.tune,
   };
 
   static IconData de(String? clave) => catalogo[clave] ?? Icons.label_outline;

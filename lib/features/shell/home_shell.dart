@@ -3,12 +3,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
 import '../../l10n/app_localizations.dart';
+import '../movimientos/boton_nuevo_movimiento.dart';
 
 /// Contenedor con la barra de navegación inferior.
 ///
 /// Inicio, Movimientos y Reportes conservan su estado al cambiar de pestaña.
 /// Ajustes no: al salir de ella desde un submenú, vuelve a su pantalla
 /// principal (sus submenús son tareas cortas).
+///
+/// El botón "+" vive aquí (no en cada pestaña) para que quede fijo al
+/// deslizar entre Inicio, Movimientos y Reportes; en Ajustes se oculta.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -41,6 +45,9 @@ class HomeShell extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return Scaffold(
       body: navigationShell,
+      floatingActionButton: navigationShell.currentIndex == _indiceAjustes
+          ? null
+          : const BotonNuevoMovimiento(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (i) => _irA(context, i),

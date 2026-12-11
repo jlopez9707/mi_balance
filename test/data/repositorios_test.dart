@@ -72,6 +72,54 @@ void main() {
     });
   });
 
+  group('ajuste de saldo', () {
+    test('registra la diferencia con signo y no toca el saldo inicial',
+        () async {
+      await e.movimientos.crear(e.gasto(2500)); // efectivo 100 − 25 = 75
+
+      final subir = await e.movimientos.ajustarSaldo(
+        libroId: e.libroId,
+        cuentaId: e.efectivo,
+        saldoNuevo: 20000,
+      );
+      expect(subir, 12500);
+      expect((await e.cuentas.saldos(e.libroId)).saldoDe(e.efectivo), 20000);
+
+      final bajar = await e.movimientos.ajustarSaldo(
+        libroId: e.libroId,
+        cuentaId: e.efectivo,
+        saldoNuevo: 5000,
+      );
+      expect(bajar, -15000);
+      expect((await e.cuentas.saldos(e.libroId)).saldoDe(e.efectivo), 5000);
+
+      expect((await e.cuentas.porId(e.efectivo))!.saldoInicial, 10000);
+    });
+
+    test('sin cambio no crea movimiento y no cuenta en la ganancia', () async {
+      final igual = await e.movimientos.ajustarSaldo(
+        libroId: e.libroId,
+        cuentaId: e.efectivo,
+        saldoNuevo: 10000,
+      );
+      expect(igual, 0);
+      expect(await e.db.select(e.db.movimientos).get(), isEmpty);
+
+      await e.movimientos.ajustarSaldo(
+        libroId: e.libroId,
+        cuentaId: e.efectivo,
+        saldoNuevo: 30000,
+      );
+      final r = await e.movimientos.resumen(
+        e.libroId,
+        desde: DateTime.utc(2000),
+        hasta: DateTime.utc(2100),
+      );
+      expect(r.ingresos, 0);
+      expect(r.gananciaNeta, 0);
+    });
+  });
+
   group('resumen del período', () {
     test('ganancia neta del mes, sin transferencias ni otros meses', () async {
       await e.movimientos.crear(e.ingreso(80000));

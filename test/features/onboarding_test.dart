@@ -7,16 +7,12 @@ import 'package:mi_balance/data/providers.dart';
 import 'package:mi_balance/data/repositories/ajustes_repository.dart';
 
 import '../data/helpers.dart';
+import '../helpers_ui.dart';
 
 /// Toca un botón que escribe en la base y espera (en tiempo real) a que
 /// termine la escritura antes de seguir.
-Future<void> tocarYGuardar(WidgetTester tester, String texto) async {
-  await tester.runAsync(() async {
-    await tester.tap(find.text(texto));
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-  });
-  await tester.pumpAndSettle();
-}
+Future<void> tocarYGuardar(WidgetTester tester, String texto) =>
+    tocar(tester, find.text(texto));
 
 void main() {
   testWidgets(
@@ -71,6 +67,7 @@ void main() {
 
     // Inicio
     expect(find.byType(NavigationBar), findsOneWidget);
+    await desmontar(tester);
     await tester.runAsync(() async {
       final sesion = await cargarSesion(AjustesRepository(db));
       expect(sesion.configurada, isTrue);
