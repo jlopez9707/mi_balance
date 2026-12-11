@@ -1,0 +1,28 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.g.dart.bak
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Android
+android/.gradle/
+android/local.properties
+android/captures/
+android/app/debug
+android/app/profile
+android/app/release
+
+# Firma del release: NUNCA subir a Git
+android/key.properties
+*.jks
+*.keystore

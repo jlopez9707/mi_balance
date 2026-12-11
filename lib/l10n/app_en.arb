@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Mi Balance",
+  "navInicio": "Home",
+  "navMovimientos": "Transactions",
+  "navReportes": "Reports",
+  "navAjustes": "Settings",
+  "nuevoMovimiento": "New",
+  "proximamente": "Coming in the next stage",
+  "inicioVacioTitulo": "No transactions yet",
+  "inicioVacioMensaje": "Tap “New” to record your first income or expense.",
+  "movimientosVacioTitulo": "Your history is empty",
+  "movimientosVacioMensaje": "All your income, expenses and transfers will show up here.",
+  "reportesVacioTitulo": "No data yet",
+  "reportesVacioMensaje": "Record a few expenses and you'll see where your money goes.",
+  "ajustesTema": "Theme",
+  "temaSistema": "System",
+  "temaClaro": "Light",
+  "temaOscuro": "Dark"
+}

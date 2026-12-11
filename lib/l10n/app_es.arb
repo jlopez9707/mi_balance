@@ -1,0 +1,20 @@
+{
+  "@@locale": "es",
+  "appTitle": "Mi Balance",
+  "navInicio": "Inicio",
+  "navMovimientos": "Movimientos",
+  "navReportes": "Reportes",
+  "navAjustes": "Ajustes",
+  "nuevoMovimiento": "Nuevo",
+  "proximamente": "Disponible en la próxima etapa",
+  "inicioVacioTitulo": "Aún no hay movimientos",
+  "inicioVacioMensaje": "Toca «Nuevo» para registrar tu primer ingreso o gasto.",
+  "movimientosVacioTitulo": "Tu historial está vacío",
+  "movimientosVacioMensaje": "Aquí verás todos tus ingresos, gastos y transferencias.",
+  "reportesVacioTitulo": "Sin datos todavía",
+  "reportesVacioMensaje": "Registra algunos gastos y aquí verás en qué se va tu dinero.",
+  "ajustesTema": "Tema",
+  "temaSistema": "Sistema",
+  "temaClaro": "Claro",
+  "temaOscuro": "Oscuro"
+}

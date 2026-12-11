@@ -1,0 +1,295 @@
+# Mi Balance — Contexto del proyecto
+
+> Documento vivo con el contexto completo de la planificación (11/12/2026) y los próximos pasos.
+> Si usas Claude Code en VS Code, este archivo se lee automáticamente al abrir el proyecto.
+> Actualízalo al cerrar cada etapa.
+
+---
+
+## 1. Resumen
+
+**Mi Balance** es una app Android (Flutter) para gestionar **ingresos, gastos y ganancias personales**.
+
+- **Usuario objetivo inicial:** uso personal del autor (Venezuela), con bases para venderla en el futuro.
+- **Principio central:** *offline-first*. Todo funciona sin internet; los datos viven en el teléfono.
+- **Puerta abierta:** una futura **versión para negocios** (concepto de "Libro" en el modelo de datos).
+- **Nombre:** "Mi Balance" (provisional; puede cambiar). El nombre visible se cambia cuando sea; el id no.
+- **Identificador del paquete:** `com.javi9707.finanzas` (neutral, no depende del nombre). **No cambiar.**
+- **Paquete Dart / carpeta:** `mi_balance` en `/Users/JAvi9707/proyectos/Personales/mi_balance`.
+- **Forma de trabajo acordada:** la IA escribe el código; el autor (con experiencia previa en apps móviles) prueba y revisa. Un commit por etapa.
+
+---
+
+## 2. Decisiones tomadas (registro)
+
+| Tema | Decisión |
+|---|---|
+| Alcance | Finanzas personales primero; modelo preparado para "Libro" de negocio |
+| Plataforma | Android (APK). Flutter deja abierta iOS/web |
+| Almacenamiento | **Configurable**, por defecto **solo local**. Modos: Solo local (MVP) · Local + respaldo (MVP) · Sincronización nube (fase 3) · Compartido (fase 4) |
+| Monedas | **MVP con una sola moneda**, elegida en el asistente inicial. Sin tasas en el MVP |
+| Multimoneda | Fase 2: monedas configurables, tipos de tasa (BCV, USDT, personalizada), histórico, copia de tasa por movimiento |
+| Edición de moneda (MVP) | Se puede editar símbolo, nombre y formato; **no se convierten montos** (pendiente de confirmar, propuesta aceptada implícitamente) |
+| Configuración inicial | **Asistente al inicio** (no monedas precargadas) |
+| Tutorial | Sí: bienvenida corta + guía interactiva + ayudas en contexto (RF-26) |
+| Stack | **Flutter** (elegido frente a React Native + Expo y Kotlin nativo) |
+| Nube futura | Supabase (PostgreSQL, relacional como la base local, RLS para multiusuario) |
+| Distribución | APK personal por ahora; bases listas para Google Play (id definitivo, firma, i18n, módulos "Pro") |
+
+### Por qué Flutter (vs React Native + Expo)
+Base de datos local madura (Drift), gráficos consistentes (fl_chart), buen rendimiento en teléfonos modestos,
+UI idéntica en todos los Android, un solo toolchain. RN+Expo ganaría solo si ya se dominara JS/TS
+o si la versión de negocios necesitara un panel web grande compartiendo código.
+
+---
+
+## 3. Análisis de la competencia (resumen)
+
+Apps revisadas: Money Manager (Realbyte), Wallet (BudgetBakers), Monefy, 1Money, Cheles (Venezuela)
+y apps de tasas venezolanas (Al Cambio, DolarVZLA con API gratuita, etc.).
+
+**Lo que gusta:** registrar un gasto en segundos, interfaz limpia, gráficos claros.
+**Quejas frecuentes:** suscripción para funciones básicas (sync), moneda base no editable (Wallet),
+respaldo/restauración confuso y sin migración entre teléfonos (Money Manager, Monefy),
+sin dividir transacciones, fuente pequeña, dependencia de sincronización bancaria que falla.
+
+**Diferenciadores de Mi Balance:**
+- Básico gratis y sin anuncios; datos del usuario.
+- Respaldo/restauración claro en archivo portable.
+- Dividir un movimiento en varias categorías.
+- Calculadora integrada en el monto.
+- Tamaño de fuente ajustable + modo oscuro.
+- Registro manual ultrarrápido (sin depender de bancos).
+- Fase 2: moneda principal cambiable y varios tipos de tasa (BCV/USDT/personalizada).
+
+---
+
+## 4. Requisitos funcionales
+
+### MVP
+| ID | Requisito |
+|---|---|
+| RF-01 | Registrar ingreso/gasto: monto, fecha, categoría, cuenta, nota |
+| RF-02 | Editar y eliminar movimientos (con confirmación) |
+| RF-03 | Categorías por defecto + personalizadas (icono, color), subcategorías, archivar |
+| RF-04 | Cuentas/billeteras con saldo propio (efectivo, banco, billetera digital, tarjeta, cripto, otro) |
+| RF-05 | Transferencias entre cuentas (no cuentan como ingreso/gasto) |
+| RF-06 | Resumen: saldo total, ingresos/gastos del mes, ganancia neta |
+| RF-07 | Historial con filtros (fecha, categoría, cuenta, tipo) y búsqueda por nota |
+| RF-08 | Reportes: torta por categoría, barras ingresos vs gastos por mes |
+| RF-09 | Respaldo y restauración en archivo |
+| RF-16 | Modo de almacenamiento configurable (MVP: solo local / local + respaldo) |
+| RF-17 | Dividir un movimiento en varias categorías |
+| RF-19 | Calculadora integrada en el campo de monto |
+| RF-20 | Tamaño de fuente ajustable y tema claro/oscuro/sistema |
+| RF-25 | Asistente inicial: moneda (código, símbolo, nombre, decimales, formato) + primera cuenta + categorías por defecto |
+| RF-26 | Bienvenida (3 pantallas, saltable) + guía interactiva del primer movimiento + avisos de primera vez + pantallas vacías que enseñan + "Ver tutorial de nuevo" en Ajustes |
+
+### Fase 2
+RF-10 Multimoneda · RF-11 Presupuestos · RF-12 Recurrentes · RF-13 Exportar CSV/PDF · RF-14 PIN/huella ·
+RF-15 Recordatorio diario · RF-18 Tipos de tasa · RF-21 Widget de registro rápido ·
+RF-22 Compromisos/cuotas · RF-23 Metas de ahorro · RF-24 Tasa automática por API · respaldo a Google Drive.
+
+### Fase 3 / 4
+Sincronización en la nube (login, multidispositivo) · Compartido (varios usuarios por Libro, permisos) · Versión negocios.
+
+### No funcionales
+- Offline-first; nada sale del teléfono sin acción explícita del usuario.
+- Registrar un gasto en < 5 s (≤ 3 toques).
+- Android 8+.
+- Montos como **enteros** (unidad mínima), nunca `double`.
+- Respaldo automático de Android (Auto Backup) **desactivado** por defecto.
+
+---
+
+## 5. Stack tecnológico
+
+| Capa | Tecnología |
+|---|---|
+| Framework | Flutter (Dart), Material 3 |
+| Base de datos local | SQLite + **Drift** (etapa 1) |
+| Estado | **Riverpod** (usar `Notifier`/`AsyncNotifier`, no `StateProvider`) |
+| Navegación | **go_router** (`StatefulShellRoute.indexedStack` para la barra inferior) |
+| Gráficos | fl_chart (etapa 6) |
+| Formatos / i18n | `intl` + `flutter_localizations` (ARB en `lib/l10n`, español por defecto) |
+| Decimales (fase 2) | paquete `decimal` para tasas |
+| IDs | UUID v7 (paquete `uuid`) |
+| Respaldo | `share_plus`, `file_picker` (etapa 7) |
+| Tutorial | paquete de resaltado tipo `showcaseview` (verificar licencia comercial) |
+| Fase 2+ | `local_auth`, `home_widget`, SQLCipher opcional |
+| Nube (fase 3) | Supabase |
+
+Regla: solo dependencias con licencias que permitan uso comercial (MIT, BSD, Apache).
+
+---
+
+## 6. Arquitectura
+
+```
+lib/
+├── core/            # tema, rutas, ajustes, widgets comunes, utilidades (dinero, fechas)
+├── data/
+│   ├── local/       # Drift: tablas, DAOs, migraciones
+│   ├── sync/        # vacío en el MVP; capa de sincronización futura
+│   └── repositories/
+├── domain/          # modelos y reglas: saldo, ganancia neta, (fase 2) conversión
+├── features/        # una carpeta por función: inicio, movimientos, cuentas, categorias,
+│                    # reportes, ajustes, onboarding...
+└── l10n/            # app_es.arb (plantilla), app_en.arb
+```
+
+- La UI **solo** habla con repositorios. Los repositorios leen/escriben SQLite.
+- La capa `sync` se enciende únicamente si el usuario activa la nube; la UI no se entera.
+- La app siempre lee/escribe local; internet nunca es requisito.
+
+---
+
+## 7. Modelo de datos (MVP)
+
+**Convenciones en todas las tablas:** `id` TEXT (UUID v7) · `creado_en`, `actualizado_en` (INT ms UTC) ·
+`eliminado_en` (INT nullable, soft delete) · montos INT en unidad mínima (12,50 → 1250).
+
+| Tabla | Campos |
+|---|---|
+| `libros` | nombre, tipo (`personal`\|`negocio`), moneda_principal_id, icono, color, orden, archivado |
+| `monedas` | codigo, nombre, simbolo, decimales, posicion_simbolo (antes\|después). **Un solo registro en el MVP** |
+| `cuentas` | libro_id, moneda_id, nombre, tipo, saldo_inicial, incluir_en_total, icono, color, orden, archivada |
+| `categorias` | libro_id, padre_id?, tipo (`ingreso`\|`gasto`), nombre, icono, color, orden, archivada |
+| `movimientos` | libro_id, tipo (`ingreso`\|`gasto`\|`transferencia`\|`ajuste`), fecha, cuenta_id, monto (>0), categoria_id?, cuenta_destino_id?, dividido, nota |
+| `movimiento_partes` | movimiento_id, categoria_id, monto, nota — la suma debe igualar `movimientos.monto` |
+| `ajustes` | clave, valor (tema, tamaño de fuente, modo de almacenamiento, onboarding visto, etc.) |
+
+**Excluido del MVP (llega por migración Drift en fase 2):** tablas `tipos_tasa`, `tasas`;
+en `movimientos`: `tipo_tasa_id`, `tasa_valor`, `tasa_moneda_ref_id`, `monto_destino` (todos opcionales).
+
+**Fase 2+:** `presupuestos`, `recurrencias`, `metas_ahorro`, `compromisos`/`cuotas`, `etiquetas`.
+**Negocios:** `productos`, `clientes`, `items_movimiento`, colgando de `libros`.
+
+### Reglas de negocio
+1. **El saldo no se guarda, se calcula:** saldo_inicial + ingresos − gastos − transferencias salientes + entrantes.
+2. `monto` siempre positivo; el `tipo` define el signo.
+3. **Ganancia neta** = ingresos − gastos del período. Transferencias no cuentan.
+4. Cuenta/categoría con movimientos → se **archiva**, nunca se borra (no hay huérfanos).
+5. Movimiento dividido: `categoria_id` nulo, partes en `movimiento_partes`.
+
+### Cómo funcionarán las tasas (fase 2, referencia)
+- La app siempre usa tasas **guardadas localmente** (tabla `tasas`); internet solo es otra forma de cargarlas.
+- Al registrar en otra moneda, sugiere la última tasa del tipo predeterminado; avisa si es de días atrás;
+  permite editarla en línea; si no hay tasa, guarda el movimiento como "pendiente de tasa".
+- Cada movimiento guarda **copia de la tasa usada** (`tasa_valor` + `tasa_moneda_ref_id`) para que los reportes históricos no cambien.
+- Si cambia la moneda principal, se usa la copia si coincide; si no, se busca la tasa histórica de esa fecha.
+- Tasas como texto decimal exacto, operadas con `decimal`.
+
+---
+
+## 8. Bases para venderla en el futuro
+- Identificador definitivo `com.javi9707.finanzas` desde el inicio.
+- Clave de firma propia (guardarla fuera del repo y con copia de seguridad: si se pierde, no se puede actualizar la app publicada).
+- Textos internacionalizados (ARB).
+- Funciones organizadas por módulos para poder marcar algunas como "Pro".
+- Antes de publicar: verificar nombre en Google Play y registro de marca (SAPI), política de privacidad, ficha y capturas.
+
+---
+
+## 9. Estado actual
+
+### Etapa 0 — Base del proyecto ✅ (11/12/2026; firma del release pospuesta a la etapa 8)
+Archivos creados:
+- `pubspec.yaml` (mínimo; dependencias se agregan con `flutter pub add` para obtener versiones actuales)
+- `analysis_options.yaml`, `l10n.yaml`, `.gitignore` (excluye `android/key.properties`, `*.jks`, `*.keystore`)
+- `lib/main.dart`, `lib/app.dart` (MaterialApp.router, temas, i18n, español por defecto)
+- `lib/core/theme/app_theme.dart` (Material 3, semilla verde `#0F9D7A`, colores de ingreso/gasto)
+- `lib/core/settings/theme_mode_provider.dart` (Notifier; aún en memoria → persistir en etapa 1)
+- `lib/core/router/app_router.dart` (rutas `/inicio`, `/movimientos`, `/reportes`, `/ajustes`)
+- `lib/core/widgets/empty_state.dart` (pantallas vacías que enseñan)
+- `lib/features/{shell,inicio,movimientos,reportes,ajustes}/` (pantallas base)
+- `lib/l10n/app_es.arb`, `app_en.arb`
+- `test/widget_test.dart`, `README.md`, `docs/PLAN.md`
+
+**Avance 11/12/2026 (Claude Code en el Mac):**
+- Flutter 3.50.1 / Dart 3.14 instalado con Homebrew (`/opt/homebrew/bin/flutter`). Android SDK sin Android Studio:
+  `android-commandlinetools` (Homebrew) en `/opt/homebrew/share/android-commandlinetools` (platform 36, build-tools 36, platform-tools),
+  JDK 21 (`flutter config --jdk-dir` → openjdk@21 de Homebrew). Licencias aceptadas. `flutter build apk --debug` OK.
+- Hecho: `flutter create` (android/), `flutter_riverpod` + `go_router` + `flutter_lints`, `flutter analyze` sin errores, `flutter test` en verde.
+- Hecho: `applicationId`/`namespace` = `com.javi9707.finanzas`, `MainActivity.kt` movido, `minSdk = 26`,
+  `android:label="Mi Balance"`, `android:allowBackup="false"`.
+- Aviso: desde Flutter 3.47, `package:flutter/material.dart` está deprecado en favor de `package:material_ui` (solo info; migrar más adelante).
+- Probado en Redmi 24117RN76L (Android 16) por depuración inalámbrica: OK.
+  HyperOS exige activar "Instalar vía USB" en Opciones de desarrollador. adb: `/opt/homebrew/share/android-commandlinetools/platform-tools/adb`.
+- Commit "Etapa 0: base del proyecto" hecho. Pendiente: firma del release (etapa 8).
+
+**Nota original:** no se pudo compilar desde la sesión de planificación (sin acceso a Flutter/pub.dev). Puede requerir ajustes menores
+(p. ej. la generación de l10n si la versión de Flutter es antigua).
+
+---
+
+## 10. Próximos pasos inmediatos (en tu Mac / VS Code)
+
+### 10.1 Preparar VS Code
+1. Abrir la carpeta: `code ~/proyectos/Personales/mi_balance`
+2. Extensiones: **Flutter** y **Dart** (Dart Code). Opcional: **Claude Code** para seguir con la IA dentro del editor.
+3. Verificar el entorno: `flutter doctor -v` (Flutter, Android SDK, licencias aceptadas, dispositivo/emulador).
+
+### 10.2 Completar la etapa 0
+```bash
+cd ~/proyectos/Personales/mi_balance
+
+# Genera solo android/ (no sobrescribe archivos existentes)
+flutter create --org com.javi9707 --project-name mi_balance --platforms android .
+
+flutter pub add flutter_riverpod go_router
+flutter pub add -d flutter_lints
+
+flutter analyze
+flutter test
+flutter run
+```
+
+Luego, tareas pendientes de la etapa 0:
+- [ ] En `android/app/build.gradle.kts`: cambiar `applicationId` y `namespace` a **`com.javi9707.finanzas`**
+      (flutter create pone `com.javi9707.mi_balance`) y mover `MainActivity.kt` al paquete correspondiente
+      (`android/app/src/main/kotlin/com/javi9707/finanzas/`), actualizando su línea `package`.
+- [ ] En `android/app/src/main/AndroidManifest.xml`: `android:label="Mi Balance"` y `android:allowBackup="false"`
+      (respeta "solo local" por defecto).
+- [ ] `minSdk` = 26 (Android 8) en `build.gradle.kts`.
+- [ ] Firma del release: crear keystore (`keytool -genkey -v -keystore ~/claves/mi_balance.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mi_balance`),
+      `android/key.properties` (ignorado por Git) y `signingConfigs { release { ... } }` en `build.gradle.kts`.
+- [ ] `git init && git add . && git commit -m "Etapa 0: base del proyecto"`
+
+---
+
+## 11. Plan de desarrollo por etapas
+
+| # | Etapa | Contenido | Entregable |
+|---|---|---|---|
+| 0 | Base | Estructura, dependencias, tema, rutas, i18n, Git, firma | App abre, navega, cambia tema |
+| 1 | Datos | Tablas Drift, DAOs, repositorios, UUID v7, soft delete, migraciones, persistir tema en `ajustes`, **pruebas de saldo** | Pruebas en verde |
+| 2 | Bienvenida + asistente | 3 pantallas de bienvenida → moneda → primera cuenta → categorías por defecto | Configuración inicial < 1 min |
+| 3 | Cuentas y categorías | CRUD, iconos/colores, subcategorías, archivar | Organizar cuentas/categorías |
+| 4 | Movimientos | Ingreso/gasto/transferencia, calculadora, dividir, editar/eliminar | **Uso diario posible** |
+| 5 | Resumen e historial | Totales del mes, historial agrupado por día, filtros, búsqueda, **guía interactiva** | Ver dónde está el dinero |
+| 6 | Reportes | Torta por categoría, barras por mes, selector de período | Análisis |
+| 7 | Respaldo y ajustes | Exportar/importar, recordatorio de respaldo, tamaño de fuente | Cambiar de teléfono sin perder datos |
+| 8 | Pulido y release | UI, casos límite, rendimiento, icono, splash, APK firmado (`flutter build apk --release --split-per-abi`) | **APK final** |
+
+**Flujo por etapa:** la IA escribe el código → indica cómo probar → el autor prueba y da feedback → ajustes → commit.
+
+---
+
+## 12. Convenciones de código
+- Nombres del dominio en **español** (`movimientos`, `cuentas`, `saldoInicial`); términos técnicos de Flutter en inglés.
+- Comillas simples, `const` siempre que se pueda, comas finales (ver `analysis_options.yaml`).
+- Todos los textos visibles en ARB (`lib/l10n/app_es.arb` es la plantilla); nada de strings fijos en la UI.
+- Dinero: `int` en unidad mínima + formateo con `intl` según la moneda configurada. Nunca `double` para montos.
+- Riverpod: `Notifier`/`AsyncNotifier` + `NotifierProvider`; la UI no accede a Drift directamente.
+- Borrado lógico (`eliminado_en`) en todas las tablas; filtrar siempre `eliminado_en IS NULL`.
+- Pruebas unitarias obligatorias para la lógica de dinero (saldos, divisiones, ganancia neta).
+
+---
+
+## 13. Pendientes / preguntas abiertas
+- Nombre definitivo de la app (por ahora "Mi Balance"; se descartaron "Cuadre" y "Bolsi").
+- ¿Dominio propio en el futuro? (no afecta el id ya fijado).
+- Confirmar regla de edición de la moneda en el MVP (editar formato sin convertir montos).
+- Categorías por defecto exactas (definir en etapa 2).
+- Elegir paquete de guía interactiva y verificar licencia (etapa 5).
