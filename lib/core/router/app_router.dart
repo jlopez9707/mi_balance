@@ -2,7 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/enums.dart';
 import '../../features/ajustes/ajustes_screen.dart';
+import '../../features/categorias/categoria_form_screen.dart';
+import '../../features/categorias/categorias_screen.dart';
+import '../../features/cuentas/cuenta_form_screen.dart';
+import '../../features/cuentas/cuentas_screen.dart';
 import '../../features/inicio/inicio_screen.dart';
 import '../../features/moneda/moneda_screen.dart';
 import '../../features/movimientos/movimientos_screen.dart';
@@ -22,6 +27,18 @@ abstract final class Rutas {
   static const reportes = '/reportes';
   static const ajustes = '/ajustes';
   static const ajustesMoneda = '/ajustes/moneda';
+  static const cuentas = '/ajustes/cuentas';
+  static const cuentaNueva = '/ajustes/cuentas/nueva';
+  static String cuenta(String id) => '/ajustes/cuentas/$id';
+  static const categorias = '/ajustes/categorias';
+  static String categoriaNueva(TipoCategoria tipo, {String? padreId}) => Uri(
+        path: '/ajustes/categorias/nueva',
+        queryParameters: {
+          'tipo': tipo.name,
+          if (padreId != null) 'padre': padreId,
+        },
+      ).toString();
+  static String categoria(String id) => '/ajustes/categorias/$id';
 }
 
 /// Sin configurar → bienvenida (si no se vio) o asistente.
@@ -109,6 +126,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'moneda',
                     builder: (context, state) => const MonedaScreen(),
+                  ),
+                  GoRoute(
+                    path: 'cuentas',
+                    builder: (context, state) => const CuentasScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'nueva',
+                        builder: (context, state) => const CuentaFormScreen(),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => CuentaFormScreen(
+                          cuentaId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'categorias',
+                    builder: (context, state) => const CategoriasScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'nueva',
+                        builder: (context, state) => CategoriaFormScreen(
+                          tipo: TipoCategoria.values.asNameMap()[
+                                  state.uri.queryParameters['tipo']] ??
+                              TipoCategoria.gasto,
+                          padreId: state.uri.queryParameters['padre'],
+                        ),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => CategoriaFormScreen(
+                          categoriaId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

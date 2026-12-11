@@ -314,4 +314,147 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorGuardar => 'No se pudo guardar. Intenta de nuevo.';
+
+  @override
+  String get guardar => 'Guardar';
+
+  @override
+  String get cancelar => 'Cancelar';
+
+  @override
+  String get eliminar => 'Eliminar';
+
+  @override
+  String get archivar => 'Archivar';
+
+  @override
+  String get desarchivar => 'Restaurar';
+
+  @override
+  String get icono => 'Icono';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get elegirIcono => 'Elige un icono';
+
+  @override
+  String get ajustesCuentas => 'Cuentas';
+
+  @override
+  String get ajustesCategorias => 'Categorías';
+
+  @override
+  String get ajustesSeccionOrganizacion => 'Organización';
+
+  @override
+  String get ajustesSeccionApariencia => 'Apariencia';
+
+  @override
+  String get ajustesSeccionAyuda => 'Ayuda';
+
+  @override
+  String archivadas(int cantidad) {
+    return 'Archivadas ($cantidad)';
+  }
+
+  @override
+  String get cuentasNueva => 'Nueva cuenta';
+
+  @override
+  String get cuentasEditar => 'Editar cuenta';
+
+  @override
+  String get cuentasTotal => 'Saldo total';
+
+  @override
+  String get cuentaFueraDelTotal => 'Fuera del total';
+
+  @override
+  String get cuentaArchivadaEtiqueta => 'Archivada';
+
+  @override
+  String get cuentaIncluirEnTotal => 'Incluir en el saldo total';
+
+  @override
+  String get cuentaIncluirEnTotalAyuda =>
+      'Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.';
+
+  @override
+  String get cuentaSaldoInicialEditarAyuda =>
+      'Lo que tenía la cuenta antes de tu primer movimiento.';
+
+  @override
+  String get cuentaEliminarTitulo => '¿Eliminar la cuenta?';
+
+  @override
+  String get cuentaEliminarMensaje =>
+      'Si tiene movimientos, se archivará en lugar de eliminarse para no perder tu historial.';
+
+  @override
+  String get cuentaEliminada => 'Cuenta eliminada';
+
+  @override
+  String get cuentaArchivadaPorUso =>
+      'La cuenta tiene movimientos: se archivó en lugar de eliminarse.';
+
+  @override
+  String get cuentaArchivada => 'Cuenta archivada';
+
+  @override
+  String get cuentaRestaurada => 'Cuenta restaurada';
+
+  @override
+  String get categoriaNueva => 'Nueva categoría';
+
+  @override
+  String get subcategoriaNueva => 'Nueva subcategoría';
+
+  @override
+  String get categoriaEditar => 'Editar categoría';
+
+  @override
+  String get categoriaNombre => 'Nombre';
+
+  @override
+  String get categoriaPadre => 'Categoría principal';
+
+  @override
+  String get categoriaPadreNinguna => 'Ninguna (es una categoría principal)';
+
+  @override
+  String get categoriaAgregarSub => 'Agregar subcategoría';
+
+  @override
+  String subcategoriaDe(String nombre) {
+    return 'Subcategoría de $nombre';
+  }
+
+  @override
+  String get categoriaEliminarTitulo => '¿Eliminar la categoría?';
+
+  @override
+  String get categoriaEliminarMensaje =>
+      'Si tiene movimientos o subcategorías, se archivará en lugar de eliminarse.';
+
+  @override
+  String get categoriaEliminada => 'Categoría eliminada';
+
+  @override
+  String get categoriaArchivadaPorUso =>
+      'La categoría está en uso: se archivó en lugar de eliminarse.';
+
+  @override
+  String get categoriaArchivada => 'Categoría archivada';
+
+  @override
+  String get categoriaRestaurada => 'Categoría restaurada';
+
+  @override
+  String get categoriasVaciasTitulo => 'No hay categorías';
+
+  @override
+  String get categoriasVaciasMensaje =>
+      'Toca «Nueva categoría» para crear la primera.';
 }

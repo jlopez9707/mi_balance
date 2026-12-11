@@ -53,10 +53,13 @@ class CuentasRepository {
     bool incluirEnTotal = true,
     String? icono,
     int? color,
-    int orden = 0,
+
+    /// Sin valor, la cuenta va al final de la lista.
+    int? orden,
   }) async {
     final id = nuevoId();
     final ahora = _reloj();
+    orden ??= await _db.cuentasDao.maxOrden(libroId) + 1;
     await _db.cuentasDao.insertar(
       CuentasCompanion.insert(
         id: id,

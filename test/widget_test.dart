@@ -10,6 +10,12 @@ import 'data/helpers.dart';
 Future<void> montarAppConfigurada(WidgetTester tester) async {
   final db = baseEnMemoria();
   addTearDown(() => tester.runAsync(db.close));
+  // Se ejecuta antes que el cierre (orden inverso): desmonta la app para
+  // cerrar las consultas observadas, o el cierre de la base se bloquea.
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
   tester.platformDispatcher.localesTestValue = const [Locale('es')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await tester.pumpWidget(

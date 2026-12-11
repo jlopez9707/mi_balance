@@ -48,6 +48,15 @@ class CuentasDao extends DatabaseAccessor<AppDatabase> with _$CuentasDaoMixin {
   Future<void> actualizar(String id, CuentasCompanion cambios) =>
       (update(cuentas)..where((c) => c.id.equals(id))).write(cambios);
 
+  /// Mayor `orden` de las cuentas vigentes del libro (−1 si no hay).
+  Future<int> maxOrden(String libroId) async {
+    final maximo = cuentas.orden.max();
+    final q = selectOnly(cuentas)
+      ..addColumns([maximo])
+      ..where(cuentas.libroId.equals(libroId) & cuentas.eliminadoEn.isNull());
+    return (await q.map((f) => f.read(maximo)).getSingle()) ?? -1;
+  }
+
   /// ¿Algún movimiento vigente usa esta cuenta (como origen o destino)?
   Future<bool> tieneMovimientos(String cuentaId) async {
     final q = selectOnly(movimientos)

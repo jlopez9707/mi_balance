@@ -312,4 +312,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGuardar => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get guardar => 'Save';
+
+  @override
+  String get cancelar => 'Cancel';
+
+  @override
+  String get eliminar => 'Delete';
+
+  @override
+  String get archivar => 'Archive';
+
+  @override
+  String get desarchivar => 'Restore';
+
+  @override
+  String get icono => 'Icon';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get elegirIcono => 'Choose an icon';
+
+  @override
+  String get ajustesCuentas => 'Accounts';
+
+  @override
+  String get ajustesCategorias => 'Categories';
+
+  @override
+  String get ajustesSeccionOrganizacion => 'Organization';
+
+  @override
+  String get ajustesSeccionApariencia => 'Appearance';
+
+  @override
+  String get ajustesSeccionAyuda => 'Help';
+
+  @override
+  String archivadas(int cantidad) {
+    return 'Archived ($cantidad)';
+  }
+
+  @override
+  String get cuentasNueva => 'New account';
+
+  @override
+  String get cuentasEditar => 'Edit account';
+
+  @override
+  String get cuentasTotal => 'Total balance';
+
+  @override
+  String get cuentaFueraDelTotal => 'Not in total';
+
+  @override
+  String get cuentaArchivadaEtiqueta => 'Archived';
+
+  @override
+  String get cuentaIncluirEnTotal => 'Include in total balance';
+
+  @override
+  String get cuentaIncluirEnTotalAyuda =>
+      'Turn it off for accounts you don\'t want to add up, like long-term savings.';
+
+  @override
+  String get cuentaSaldoInicialEditarAyuda =>
+      'What the account had before your first transaction.';
+
+  @override
+  String get cuentaEliminarTitulo => 'Delete account?';
+
+  @override
+  String get cuentaEliminarMensaje =>
+      'If it has transactions, it will be archived instead of deleted so you don\'t lose your history.';
+
+  @override
+  String get cuentaEliminada => 'Account deleted';
+
+  @override
+  String get cuentaArchivadaPorUso =>
+      'The account has transactions: it was archived instead of deleted.';
+
+  @override
+  String get cuentaArchivada => 'Account archived';
+
+  @override
+  String get cuentaRestaurada => 'Account restored';
+
+  @override
+  String get categoriaNueva => 'New category';
+
+  @override
+  String get subcategoriaNueva => 'New subcategory';
+
+  @override
+  String get categoriaEditar => 'Edit category';
+
+  @override
+  String get categoriaNombre => 'Name';
+
+  @override
+  String get categoriaPadre => 'Parent category';
+
+  @override
+  String get categoriaPadreNinguna => 'None (it\'s a main category)';
+
+  @override
+  String get categoriaAgregarSub => 'Add subcategory';
+
+  @override
+  String subcategoriaDe(String nombre) {
+    return 'Subcategory of $nombre';
+  }
+
+  @override
+  String get categoriaEliminarTitulo => 'Delete category?';
+
+  @override
+  String get categoriaEliminarMensaje =>
+      'If it has transactions or subcategories, it will be archived instead of deleted.';
+
+  @override
+  String get categoriaEliminada => 'Category deleted';
+
+  @override
+  String get categoriaArchivadaPorUso =>
+      'The category is in use: it was archived instead of deleted.';
+
+  @override
+  String get categoriaArchivada => 'Category archived';
+
+  @override
+  String get categoriaRestaurada => 'Category restored';
+
+  @override
+  String get categoriasVaciasTitulo => 'No categories';
+
+  @override
+  String get categoriasVaciasMensaje =>
+      'Tap “New category” to create the first one.';
 }

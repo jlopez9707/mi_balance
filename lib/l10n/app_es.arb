@@ -106,5 +106,63 @@
   "monedaGuardada": "Moneda actualizada",
   "monedaAvisoSinConversion": "Cambiar la moneda o su formato no convierte tus montos: solo cambia cómo se muestran.",
   "monedaDecimalesFijos": "Los decimales no se pueden cambiar después de la configuración inicial.",
-  "errorGuardar": "No se pudo guardar. Intenta de nuevo."
+  "errorGuardar": "No se pudo guardar. Intenta de nuevo.",
+  "guardar": "Guardar",
+  "cancelar": "Cancelar",
+  "eliminar": "Eliminar",
+  "archivar": "Archivar",
+  "desarchivar": "Restaurar",
+  "icono": "Icono",
+  "color": "Color",
+  "elegirIcono": "Elige un icono",
+  "ajustesCuentas": "Cuentas",
+  "ajustesCategorias": "Categorías",
+  "ajustesSeccionOrganizacion": "Organización",
+  "ajustesSeccionApariencia": "Apariencia",
+  "ajustesSeccionAyuda": "Ayuda",
+  "archivadas": "Archivadas ({cantidad})",
+  "cuentasNueva": "Nueva cuenta",
+  "cuentasEditar": "Editar cuenta",
+  "cuentasTotal": "Saldo total",
+  "cuentaFueraDelTotal": "Fuera del total",
+  "cuentaArchivadaEtiqueta": "Archivada",
+  "cuentaIncluirEnTotal": "Incluir en el saldo total",
+  "cuentaIncluirEnTotalAyuda": "Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.",
+  "cuentaSaldoInicialEditarAyuda": "Lo que tenía la cuenta antes de tu primer movimiento.",
+  "cuentaEliminarTitulo": "¿Eliminar la cuenta?",
+  "cuentaEliminarMensaje": "Si tiene movimientos, se archivará en lugar de eliminarse para no perder tu historial.",
+  "cuentaEliminada": "Cuenta eliminada",
+  "cuentaArchivadaPorUso": "La cuenta tiene movimientos: se archivó en lugar de eliminarse.",
+  "cuentaArchivada": "Cuenta archivada",
+  "cuentaRestaurada": "Cuenta restaurada",
+  "categoriaNueva": "Nueva categoría",
+  "subcategoriaNueva": "Nueva subcategoría",
+  "categoriaEditar": "Editar categoría",
+  "categoriaNombre": "Nombre",
+  "categoriaPadre": "Categoría principal",
+  "categoriaPadreNinguna": "Ninguna (es una categoría principal)",
+  "categoriaAgregarSub": "Agregar subcategoría",
+  "subcategoriaDe": "Subcategoría de {nombre}",
+  "categoriaEliminarTitulo": "¿Eliminar la categoría?",
+  "categoriaEliminarMensaje": "Si tiene movimientos o subcategorías, se archivará en lugar de eliminarse.",
+  "categoriaEliminada": "Categoría eliminada",
+  "categoriaArchivadaPorUso": "La categoría está en uso: se archivó en lugar de eliminarse.",
+  "categoriaArchivada": "Categoría archivada",
+  "categoriaRestaurada": "Categoría restaurada",
+  "categoriasVaciasTitulo": "No hay categorías",
+  "categoriasVaciasMensaje": "Toca «Nueva categoría» para crear la primera.",
+  "@archivadas": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "@subcategoriaDe": {
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  }
 }

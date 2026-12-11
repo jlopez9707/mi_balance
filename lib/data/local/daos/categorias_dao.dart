@@ -43,6 +43,24 @@ class CategoriasDao extends DatabaseAccessor<AppDatabase>
   Future<void> actualizar(String id, CategoriasCompanion cambios) =>
       (update(categorias)..where((c) => c.id.equals(id))).write(cambios);
 
+  Future<void> actualizarHijas(String padreId, CategoriasCompanion cambios) =>
+      (update(categorias)
+            ..where((c) => c.padreId.equals(padreId) & c.eliminadoEn.isNull()))
+          .write(cambios);
+
+  /// Mayor `orden` de las categorías vigentes del libro y tipo (−1 si no hay).
+  Future<int> maxOrden(String libroId, TipoCategoria tipo) async {
+    final maximo = categorias.orden.max();
+    final q = selectOnly(categorias)
+      ..addColumns([maximo])
+      ..where(
+        categorias.libroId.equals(libroId) &
+            categorias.tipo.equalsValue(tipo) &
+            categorias.eliminadoEn.isNull(),
+      );
+    return (await q.map((f) => f.read(maximo)).getSingle()) ?? -1;
+  }
+
   /// ¿La usa algún movimiento o parte vigente, o tiene subcategorías vigentes?
   Future<bool> estaEnUso(String categoriaId) async {
     final enMovimientos = selectOnly(movimientos)

@@ -216,6 +216,8 @@ Archivos creados:
 - Aviso: desde Flutter 3.47, `package:flutter/material.dart` está deprecado en favor de `package:material_ui` (solo info; migrar más adelante).
 - Probado en Redmi 24117RN76L (Android 16) por depuración inalámbrica: OK.
   HyperOS exige activar "Instalar vía USB" en Opciones de desarrollador. adb: `/opt/homebrew/share/android-commandlinetools/platform-tools/adb`.
+  El puerto de conexión cambia al bloquear/reactivar: con el teléfono **desbloqueado**, `adb mdns services` muestra el
+  `_adb-tls-connect` correcto (el emparejamiento se conserva; no hace falta volver a vincular).
 - Commit "Etapa 0: base del proyecto" hecho. Pendiente: firma del release (etapa 8).
 
 **Nota original:** no se pudo compilar desde la sesión de planificación (sin acceso a Flutter/pub.dev). Puede requerir ajustes menores
@@ -263,6 +265,22 @@ Archivos creados:
   La lentitud percibida era del modo depuración. Para probar como usuario: `flutter build apk --release` (firmado con clave debug
   hasta la etapa 8). APK release universal: 56 MB → usar `--split-per-abi` en la etapa 8.
 - 52 pruebas en verde (incluye flujo completo bienvenida → asistente → Inicio, edición de moneda y deslizamiento entre pestañas).
+
+### Etapa 3 — Cuentas y categorías ✅ (11/12/2026; probado en el teléfono)
+- Ajustes reorganizado en secciones: Organización (Cuentas, Categorías, Moneda) · Apariencia · Ayuda.
+- `features/cuentas/`: `cuentas_screen.dart` (saldo total + saldo por cuenta, archivadas plegadas), `cuenta_form_screen.dart`
+  (nombre, tipo, saldo inicial, incluir en total, icono, color; menú Archivar/Restaurar/Eliminar). `saldosProvider` (StreamProvider).
+- `features/categorias/`: `categorias_screen.dart` (pestañas Gastos/Ingresos, subcategorías sangradas, "+" para agregar subcategoría,
+  archivadas plegadas), `categoria_form_screen.dart` (la categoría principal solo se elige al crear; la subcategoría hereda icono/color).
+- Rutas: `/ajustes/cuentas[/nueva|/:id]`, `/ajustes/categorias[/nueva?tipo=&padre=|/:id]`.
+- Reglas nuevas: archivar una categoría principal archiva sus subcategorías; restaurar una subcategoría restaura su principal
+  (restaurar la principal no restaura las hijas). Lo nuevo se crea al final (`orden = max + 1`).
+- Widgets comunes: `IconoCircular`, `SelectorIcono` (catálogo ampliado a ~60 iconos), `SelectorColor` (`paletaColores`),
+  `CampoMonto`, `confirmar()`/`avisar()`. `libroActivoIdProvider`.
+- **Navegación entre pestañas:** Inicio/Movimientos/Reportes conservan su estado; **Ajustes vuelve a su raíz** al salir de ella
+  desde un submenú (decisión del autor; lo escrito sin guardar se descarta, sin confirmación). Ver `HomeShell._irA`.
+- Pruebas de UI: el montaje registra un desmontaje automático antes de cerrar la base (si no, la prueba se cuelga).
+- 60 pruebas en verde (incluye UI: crear cuenta, eliminar cuenta, crear subcategoría, reinicio de Ajustes).
 
 ---
 

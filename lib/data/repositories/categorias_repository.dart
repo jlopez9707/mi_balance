@@ -35,7 +35,9 @@ class CategoriasRepository {
     String? padreId,
     String? icono,
     int? color,
-    int orden = 0,
+
+    /// Sin valor, la categoría va al final de su tipo.
+    int? orden,
   }) async {
     if (padreId != null) {
       final padre = await exigir(padreId, libroId);
@@ -48,6 +50,7 @@ class CategoriasRepository {
     }
     final id = nuevoId();
     final ahora = _reloj();
+    orden ??= await _db.categoriasDao.maxOrden(libroId, tipo) + 1;
     await _db.categoriasDao.insertar(
       CategoriasCompanion.insert(
         id: id,
@@ -83,14 +86,24 @@ class CategoriasRepository {
         ),
       );
 
+  /// Archivar una categoría principal archiva también sus subcategorías.
+  /// Restaurar una subcategoría restaura también su categoría principal.
   Future<void> archivar(String id, {bool archivada = true}) =>
-      _db.categoriasDao.actualizar(
-        id,
-        CategoriasCompanion(
+      _db.transaction(() async {
+        final cambios = CategoriasCompanion(
           archivada: Value(archivada),
           actualizadoEn: Value(_reloj()),
-        ),
-      );
+        );
+        await _db.categoriasDao.actualizar(id, cambios);
+        if (archivada) {
+          await _db.categoriasDao.actualizarHijas(id, cambios);
+        } else {
+          final padreId = (await porId(id))?.padreId;
+          if (padreId != null) {
+            await _db.categoriasDao.actualizar(padreId, cambios);
+          }
+        }
+      });
 
   /// Si está en uso (movimientos, partes o subcategorías) se archiva;
   /// si no, borrado lógico.

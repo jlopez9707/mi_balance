@@ -679,6 +679,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo guardar. Intenta de nuevo.'**
   String get errorGuardar;
+
+  /// No description provided for @guardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get guardar;
+
+  /// No description provided for @cancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancelar;
+
+  /// No description provided for @eliminar.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get eliminar;
+
+  /// No description provided for @archivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar'**
+  String get archivar;
+
+  /// No description provided for @desarchivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get desarchivar;
+
+  /// No description provided for @icono.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono'**
+  String get icono;
+
+  /// No description provided for @color.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// No description provided for @elegirIcono.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un icono'**
+  String get elegirIcono;
+
+  /// No description provided for @ajustesCuentas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas'**
+  String get ajustesCuentas;
+
+  /// No description provided for @ajustesCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get ajustesCategorias;
+
+  /// No description provided for @ajustesSeccionOrganizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Organización'**
+  String get ajustesSeccionOrganizacion;
+
+  /// No description provided for @ajustesSeccionApariencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get ajustesSeccionApariencia;
+
+  /// No description provided for @ajustesSeccionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda'**
+  String get ajustesSeccionAyuda;
+
+  /// No description provided for @archivadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivadas ({cantidad})'**
+  String archivadas(int cantidad);
+
+  /// No description provided for @cuentasNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cuenta'**
+  String get cuentasNueva;
+
+  /// No description provided for @cuentasEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cuenta'**
+  String get cuentasEditar;
+
+  /// No description provided for @cuentasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo total'**
+  String get cuentasTotal;
+
+  /// No description provided for @cuentaFueraDelTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera del total'**
+  String get cuentaFueraDelTotal;
+
+  /// No description provided for @cuentaArchivadaEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivada'**
+  String get cuentaArchivadaEtiqueta;
+
+  /// No description provided for @cuentaIncluirEnTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir en el saldo total'**
+  String get cuentaIncluirEnTotal;
+
+  /// No description provided for @cuentaIncluirEnTotalAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactívalo para cuentas que no quieres sumar, como ahorros a largo plazo.'**
+  String get cuentaIncluirEnTotalAyuda;
+
+  /// No description provided for @cuentaSaldoInicialEditarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que tenía la cuenta antes de tu primer movimiento.'**
+  String get cuentaSaldoInicialEditarAyuda;
+
+  /// No description provided for @cuentaEliminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la cuenta?'**
+  String get cuentaEliminarTitulo;
+
+  /// No description provided for @cuentaEliminarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Si tiene movimientos, se archivará en lugar de eliminarse para no perder tu historial.'**
+  String get cuentaEliminarMensaje;
+
+  /// No description provided for @cuentaEliminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada'**
+  String get cuentaEliminada;
+
+  /// No description provided for @cuentaArchivadaPorUso.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta tiene movimientos: se archivó en lugar de eliminarse.'**
+  String get cuentaArchivadaPorUso;
+
+  /// No description provided for @cuentaArchivada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta archivada'**
+  String get cuentaArchivada;
+
+  /// No description provided for @cuentaRestaurada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta restaurada'**
+  String get cuentaRestaurada;
+
+  /// No description provided for @categoriaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get categoriaNueva;
+
+  /// No description provided for @subcategoriaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva subcategoría'**
+  String get subcategoriaNueva;
+
+  /// No description provided for @categoriaEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar categoría'**
+  String get categoriaEditar;
+
+  /// No description provided for @categoriaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get categoriaNombre;
+
+  /// No description provided for @categoriaPadre.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría principal'**
+  String get categoriaPadre;
+
+  /// No description provided for @categoriaPadreNinguna.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna (es una categoría principal)'**
+  String get categoriaPadreNinguna;
+
+  /// No description provided for @categoriaAgregarSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar subcategoría'**
+  String get categoriaAgregarSub;
+
+  /// No description provided for @subcategoriaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Subcategoría de {nombre}'**
+  String subcategoriaDe(String nombre);
+
+  /// No description provided for @categoriaEliminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la categoría?'**
+  String get categoriaEliminarTitulo;
+
+  /// No description provided for @categoriaEliminarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Si tiene movimientos o subcategorías, se archivará en lugar de eliminarse.'**
+  String get categoriaEliminarMensaje;
+
+  /// No description provided for @categoriaEliminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría eliminada'**
+  String get categoriaEliminada;
+
+  /// No description provided for @categoriaArchivadaPorUso.
+  ///
+  /// In es, this message translates to:
+  /// **'La categoría está en uso: se archivó en lugar de eliminarse.'**
+  String get categoriaArchivadaPorUso;
+
+  /// No description provided for @categoriaArchivada.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría archivada'**
+  String get categoriaArchivada;
+
+  /// No description provided for @categoriaRestaurada.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría restaurada'**
+  String get categoriaRestaurada;
+
+  /// No description provided for @categoriasVaciasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay categorías'**
+  String get categoriasVaciasTitulo;
+
+  /// No description provided for @categoriasVaciasMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca «Nueva categoría» para crear la primera.'**
+  String get categoriasVaciasMensaje;
 }
 
 class _AppLocalizationsDelegate

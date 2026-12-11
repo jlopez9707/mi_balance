@@ -1,13 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_router.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Contenedor con la barra de navegación inferior.
+///
+/// Inicio, Movimientos y Reportes conservan su estado al cambiar de pestaña.
+/// Ajustes no: al salir de ella desde un submenú, vuelve a su pantalla
+/// principal (sus submenús son tareas cortas).
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
+
+  static const _indiceAjustes = 3;
+
+  void _irA(BuildContext context, int indice) {
+    final actual = navigationShell.currentIndex;
+    final ruta =
+        GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
+    final enSubmenuDeAjustes = actual == _indiceAjustes &&
+        indice != _indiceAjustes &&
+        ruta != Rutas.ajustes;
+
+    if (enSubmenuDeAjustes) {
+      // Primero Ajustes vuelve a su raíz; en el siguiente cuadro se cambia
+      // de pestaña (la animación de cierre queda fuera de la vista).
+      context.go(Rutas.ajustes);
+      final shell = navigationShell;
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => shell.goBranch(indice));
+      return;
+    }
+    navigationShell.goBranch(indice, initialLocation: indice == actual);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +43,7 @@ class HomeShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (i) => navigationShell.goBranch(
-          i,
-          initialLocation: i == navigationShell.currentIndex,
-        ),
+        onDestinationSelected: (i) => _irA(context, i),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
