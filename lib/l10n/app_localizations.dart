@@ -199,6 +199,486 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get temaOscuro;
+
+  /// No description provided for @bienvenidaSaltar.
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar'**
+  String get bienvenidaSaltar;
+
+  /// No description provided for @bienvenidaSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get bienvenidaSiguiente;
+
+  /// No description provided for @bienvenidaEmpezar.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar'**
+  String get bienvenidaEmpezar;
+
+  /// No description provided for @bienvenida1Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra en segundos'**
+  String get bienvenida1Titulo;
+
+  /// No description provided for @bienvenida1Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota cada ingreso o gasto con pocos toques, sin depender del banco ni de internet.'**
+  String get bienvenida1Texto;
+
+  /// No description provided for @bienvenida2Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos son tuyos'**
+  String get bienvenida2Titulo;
+
+  /// No description provided for @bienvenida2Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo se guarda en tu teléfono. Nada sale de él sin que tú lo decidas, y puedes respaldarlo en un archivo.'**
+  String get bienvenida2Texto;
+
+  /// No description provided for @bienvenida3Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira a dónde va tu dinero'**
+  String get bienvenida3Titulo;
+
+  /// No description provided for @bienvenida3Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo de cada cuenta, ganancia del mes y gráficos claros para decidir mejor.'**
+  String get bienvenida3Texto;
+
+  /// No description provided for @configTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración inicial'**
+  String get configTitulo;
+
+  /// No description provided for @configPasoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {actual} de {total}'**
+  String configPasoDe(int actual, int total);
+
+  /// No description provided for @configAtras.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get configAtras;
+
+  /// No description provided for @configSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get configSiguiente;
+
+  /// No description provided for @configListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get configListo;
+
+  /// No description provided for @configError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la configuración. Intenta de nuevo.'**
+  String get configError;
+
+  /// No description provided for @campoObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Campo obligatorio'**
+  String get campoObligatorio;
+
+  /// No description provided for @montoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto no válido'**
+  String get montoInvalido;
+
+  /// No description provided for @monedaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Con qué moneda vas a trabajar?'**
+  String get monedaTitulo;
+
+  /// No description provided for @monedaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás cambiar el símbolo y el formato más adelante.'**
+  String get monedaAyuda;
+
+  /// No description provided for @monedaPersonalizada.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get monedaPersonalizada;
+
+  /// No description provided for @monedaCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get monedaCodigo;
+
+  /// No description provided for @monedaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get monedaNombre;
+
+  /// No description provided for @monedaSimbolo.
+  ///
+  /// In es, this message translates to:
+  /// **'Símbolo'**
+  String get monedaSimbolo;
+
+  /// No description provided for @monedaDecimales.
+  ///
+  /// In es, this message translates to:
+  /// **'Decimales'**
+  String get monedaDecimales;
+
+  /// No description provided for @monedaFormato.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato de números'**
+  String get monedaFormato;
+
+  /// No description provided for @monedaPosicion.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición del símbolo'**
+  String get monedaPosicion;
+
+  /// No description provided for @monedaVistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se verán tus montos'**
+  String get monedaVistaPrevia;
+
+  /// No description provided for @monedaVES.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolívar'**
+  String get monedaVES;
+
+  /// No description provided for @monedaUSD.
+  ///
+  /// In es, this message translates to:
+  /// **'Dólar estadounidense'**
+  String get monedaUSD;
+
+  /// No description provided for @monedaEUR.
+  ///
+  /// In es, this message translates to:
+  /// **'Euro'**
+  String get monedaEUR;
+
+  /// No description provided for @monedaCOP.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso colombiano'**
+  String get monedaCOP;
+
+  /// No description provided for @cuentaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu primera cuenta'**
+  String get cuentaTitulo;
+
+  /// No description provided for @cuentaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Una cuenta es donde tienes dinero: efectivo, un banco, una billetera digital…'**
+  String get cuentaAyuda;
+
+  /// No description provided for @cuentaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la cuenta'**
+  String get cuentaNombre;
+
+  /// No description provided for @cuentaTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get cuentaTipo;
+
+  /// No description provided for @cuentaSaldoInicial.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo actual'**
+  String get cuentaSaldoInicial;
+
+  /// No description provided for @cuentaSaldoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuánto tienes hoy en esta cuenta? Puede ser 0.'**
+  String get cuentaSaldoAyuda;
+
+  /// No description provided for @tipoCuentaEfectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get tipoCuentaEfectivo;
+
+  /// No description provided for @tipoCuentaBanco.
+  ///
+  /// In es, this message translates to:
+  /// **'Banco'**
+  String get tipoCuentaBanco;
+
+  /// No description provided for @tipoCuentaBilleteraDigital.
+  ///
+  /// In es, this message translates to:
+  /// **'Billetera digital'**
+  String get tipoCuentaBilleteraDigital;
+
+  /// No description provided for @tipoCuentaTarjeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get tipoCuentaTarjeta;
+
+  /// No description provided for @tipoCuentaCripto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cripto'**
+  String get tipoCuentaCripto;
+
+  /// No description provided for @tipoCuentaOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get tipoCuentaOtro;
+
+  /// No description provided for @categoriasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tus categorías'**
+  String get categoriasTitulo;
+
+  /// No description provided for @categoriasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Desmarca las que no uses. Podrás editarlas o crear más después.'**
+  String get categoriasAyuda;
+
+  /// No description provided for @categoriasGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get categoriasGastos;
+
+  /// No description provided for @categoriasIngresos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get categoriasIngresos;
+
+  /// No description provided for @categoriasMinimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una categoría de gastos y una de ingresos.'**
+  String get categoriasMinimo;
+
+  /// No description provided for @catComida.
+  ///
+  /// In es, this message translates to:
+  /// **'Comida y mercado'**
+  String get catComida;
+
+  /// No description provided for @catTransporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Transporte'**
+  String get catTransporte;
+
+  /// No description provided for @catCasa.
+  ///
+  /// In es, this message translates to:
+  /// **'Casa y servicios'**
+  String get catCasa;
+
+  /// No description provided for @catSalud.
+  ///
+  /// In es, this message translates to:
+  /// **'Salud y farmacia'**
+  String get catSalud;
+
+  /// No description provided for @catEducacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Educación'**
+  String get catEducacion;
+
+  /// No description provided for @catRopa.
+  ///
+  /// In es, this message translates to:
+  /// **'Ropa y cuidado personal'**
+  String get catRopa;
+
+  /// No description provided for @catOcio.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocio y salidas'**
+  String get catOcio;
+
+  /// No description provided for @catTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono y suscripciones'**
+  String get catTelefono;
+
+  /// No description provided for @catFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Regalos y familia'**
+  String get catFamilia;
+
+  /// No description provided for @catComisiones.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisiones bancarias'**
+  String get catComisiones;
+
+  /// No description provided for @catOtrosGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros gastos'**
+  String get catOtrosGastos;
+
+  /// No description provided for @catSueldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sueldo'**
+  String get catSueldo;
+
+  /// No description provided for @catExtras.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos extra y freelance'**
+  String get catExtras;
+
+  /// No description provided for @catVentas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get catVentas;
+
+  /// No description provided for @catRemesas.
+  ///
+  /// In es, this message translates to:
+  /// **'Regalos y remesas'**
+  String get catRemesas;
+
+  /// No description provided for @catIntereses.
+  ///
+  /// In es, this message translates to:
+  /// **'Intereses y rendimientos'**
+  String get catIntereses;
+
+  /// No description provided for @catOtrosIngresos.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros ingresos'**
+  String get catOtrosIngresos;
+
+  /// No description provided for @libroPersonal.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal'**
+  String get libroPersonal;
+
+  /// No description provided for @ajustesTutorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver tutorial de nuevo'**
+  String get ajustesTutorial;
+
+  /// No description provided for @monedaUSDT.
+  ///
+  /// In es, this message translates to:
+  /// **'Tether (USDT)'**
+  String get monedaUSDT;
+
+  /// No description provided for @monedaBRL.
+  ///
+  /// In es, this message translates to:
+  /// **'Real brasileño'**
+  String get monedaBRL;
+
+  /// No description provided for @monedaCUP.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso cubano'**
+  String get monedaCUP;
+
+  /// No description provided for @monedaMXN.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso mexicano'**
+  String get monedaMXN;
+
+  /// No description provided for @monedaARS.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso argentino'**
+  String get monedaARS;
+
+  /// No description provided for @monedaCLP.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso chileno'**
+  String get monedaCLP;
+
+  /// No description provided for @monedaPEN.
+  ///
+  /// In es, this message translates to:
+  /// **'Sol peruano'**
+  String get monedaPEN;
+
+  /// No description provided for @ajustesMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get ajustesMoneda;
+
+  /// No description provided for @monedaGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get monedaGuardar;
+
+  /// No description provided for @monedaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda actualizada'**
+  String get monedaGuardada;
+
+  /// No description provided for @monedaAvisoSinConversion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar la moneda o su formato no convierte tus montos: solo cambia cómo se muestran.'**
+  String get monedaAvisoSinConversion;
+
+  /// No description provided for @monedaDecimalesFijos.
+  ///
+  /// In es, this message translates to:
+  /// **'Los decimales no se pueden cambiar después de la configuración inicial.'**
+  String get monedaDecimalesFijos;
+
+  /// No description provided for @errorGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar. Intenta de nuevo.'**
+  String get errorGuardar;
 }
 
 class _AppLocalizationsDelegate

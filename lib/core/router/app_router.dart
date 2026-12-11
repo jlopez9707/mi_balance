@@ -1,27 +1,79 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/ajustes/ajustes_screen.dart';
 import '../../features/inicio/inicio_screen.dart';
+import '../../features/moneda/moneda_screen.dart';
 import '../../features/movimientos/movimientos_screen.dart';
+import '../../features/onboarding/bienvenida_screen.dart';
+import '../../features/onboarding/configuracion_screen.dart';
 import '../../features/reportes/reportes_screen.dart';
 import '../../features/shell/home_shell.dart';
+import '../../features/shell/paginas_deslizables.dart';
+import '../settings/sesion_provider.dart';
 
 abstract final class Rutas {
+  static const bienvenida = '/bienvenida';
+  static const configuracion = '/configuracion';
+  static const tutorial = '/tutorial';
   static const inicio = '/inicio';
   static const movimientos = '/movimientos';
   static const reportes = '/reportes';
   static const ajustes = '/ajustes';
+  static const ajustesMoneda = '/ajustes/moneda';
+}
+
+/// Sin configurar → bienvenida (si no se vio) o asistente.
+/// Ya configurada → nunca vuelve a la bienvenida/asistente.
+String? redirigirSegunSesion(Sesion sesion, String ubicacion) {
+  final enConfiguracion =
+      ubicacion == Rutas.bienvenida || ubicacion == Rutas.configuracion;
+  if (!sesion.configurada) {
+    if (enConfiguracion) return null;
+    return sesion.bienvenidaVista ? Rutas.configuracion : Rutas.bienvenida;
+  }
+  return enConfiguracion ? Rutas.inicio : null;
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final cambios = ValueNotifier(0);
+  ref.listen(sesionProvider, (anterior, siguiente) => cambios.value++);
+
+  final router = GoRouter(
     initialLocation: Rutas.inicio,
+    refreshListenable: cambios,
+    redirect: (context, state) =>
+        redirigirSegunSesion(ref.read(sesionProvider), state.matchedLocation),
     routes: [
-      StatefulShellRoute.indexedStack(
+      GoRoute(
+        path: Rutas.bienvenida,
+        builder: (context, state) => const BienvenidaScreen(),
+      ),
+      GoRoute(
+        path: Rutas.configuracion,
+        builder: (context, state) => const ConfiguracionScreen(),
+      ),
+      GoRoute(
+        path: Rutas.tutorial,
+        builder: (context, state) => const BienvenidaScreen(esTutorial: true),
+      ),
+      StatefulShellRoute(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
+        navigatorContainerBuilder: (context, shell, children) =>
+            PaginasDeslizables(
+          shell: shell,
+          rutasRaiz: const [
+            Rutas.inicio,
+            Rutas.movimientos,
+            Rutas.reportes,
+            Rutas.ajustes,
+          ],
+          children: children,
+        ),
         branches: [
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: Rutas.inicio,
@@ -30,6 +82,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: Rutas.movimientos,
@@ -38,6 +91,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: Rutas.reportes,
@@ -46,10 +100,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: Rutas.ajustes,
                 builder: (context, state) => const AjustesScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'moneda',
+                    builder: (context, state) => const MonedaScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -57,4 +118,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(() {
+    router.dispose();
+    cambios.dispose();
+  });
+  return router;
 });

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'local/app_database.dart';
 import 'repositories/ajustes_repository.dart';
 import 'repositories/categorias_repository.dart';
+import 'repositories/configuracion_repository.dart';
 import 'repositories/cuentas_repository.dart';
 import 'repositories/libros_repository.dart';
 import 'repositories/movimientos_repository.dart';
@@ -33,4 +34,8 @@ final categoriasRepositoryProvider = Provider<CategoriasRepository>(
 
 final movimientosRepositoryProvider = Provider<MovimientosRepository>(
   (ref) => MovimientosRepository(ref.watch(databaseProvider)),
+);
+
+final configuracionRepositoryProvider = Provider<ConfiguracionRepository>(
+  (ref) => ConfiguracionRepository(ref.watch(databaseProvider)),
 );

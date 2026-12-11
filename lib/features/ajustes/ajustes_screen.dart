@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/router/app_router.dart';
+import '../../core/settings/moneda_activa_provider.dart';
+import '../../core/utils/dinero.dart';
+import '../../data/repositories/libros_repository.dart';
 
 import '../../core/settings/theme_mode_provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -11,6 +17,7 @@ class AjustesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
+    final moneda = ref.watch(monedaActivaProvider).value;
 
     return Scaffold(
       appBar: AppBar(title: Text(t.navAjustes)),
@@ -40,6 +47,26 @@ class AjustesScreen extends ConsumerWidget {
             selected: {mode},
             onSelectionChanged: (s) =>
                 ref.read(themeModeProvider.notifier).set(s.first),
+          ),
+          const SizedBox(height: 24),
+          const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.payments_outlined),
+            title: Text(t.ajustesMoneda),
+            subtitle: moneda == null
+                ? null
+                : Text(
+                    '${moneda.codigo} · ${formatearMonto(123456, moneda.formato)}',
+                  ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go(Rutas.ajustesMoneda),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.school_outlined),
+            title: Text(t.ajustesTutorial),
+            onTap: () => context.push(Rutas.tutorial),
           ),
         ],
       ),

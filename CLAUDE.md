@@ -239,6 +239,31 @@ Archivos creados:
   - Una categoría con subcategorías vigentes se archiva en vez de borrarse.
   - El saldo total suma las cuentas con `incluir_en_total` (archivadas incluidas si tienen saldo).
 
+### Etapa 2 — Bienvenida + asistente ✅ (11/12/2026; probado en el teléfono)
+- Arranque: `main.dart` carga tema y `Sesion` (libro activo, bienvenida vista) desde `ajustes` antes de `runApp`.
+  `sesionProvider` (Notifier) + `redirigirSegunSesion` en el router: sin configurar → `/bienvenida` → `/configuracion`; configurada → `/inicio`.
+- `features/onboarding/`: `bienvenida_screen.dart` (3 pantallas, saltable; con `esTutorial` se abre desde Ajustes → `/tutorial`),
+  `configuracion_screen.dart` (moneda → cuenta → categorías, todo prellenado), `catalogos.dart` (monedas sugeridas VES/USD/EUR/COP,
+  `FormatoNumero`, las 17 categorías por defecto acordadas).
+- `ConfiguracionRepository.completar` crea moneda + libro "Personal" + cuenta + categorías en **una transacción** y fija el libro activo.
+- `core/widgets/iconos.dart`: catálogo de iconos por **clave** (se guarda la clave, no el código del icono).
+- `core/utils/dinero_entrada.dart`: `parsearMontoEscrito` acepta "," o "." como decimal y rechaza separadores de miles
+  (el teclado de Android puede dar cualquiera de los dos).
+- Nombres de categorías, cuenta y libro se guardan en el idioma del teléfono al configurar (son datos del usuario, no textos de la UI).
+- **Ajustes → Moneda** (`features/moneda/moneda_screen.dart`, ruta `/ajustes/moneda`): edita código, nombre, símbolo, formato y posición.
+  **Decimales fijos** tras la configuración (cambiarlos alteraría el valor de los montos guardados). No convierte montos.
+  `EditorMoneda` (`features/moneda/editor_moneda.dart`) es el formulario compartido por el asistente y Ajustes.
+  `monedaActivaProvider` expone la moneda del libro activo.
+- Monedas sugeridas (`features/moneda/monedas_sugeridas.dart`): VES, USD, USDT, EUR, COP, BRL, CUP, MXN, ARS, CLP, PEN + "Otra".
+- Pruebas de widgets con Drift: desmontar la pantalla (`pumpWidget(SizedBox())`) antes de leer la base con `runAsync`,
+  o la consulta observada queda bloqueando la base.
+- **Pestañas deslizables:** `features/shell/paginas_deslizables.dart` (`navigatorContainerBuilder` de `StatefulShellRoute` con un
+  `PageView` sincronizado con la barra; ramas con `preload: true` y keep-alive). El gesto se desactiva fuera de las rutas raíz.
+- **Arranque medido (Redmi, 11/12/2026):** debug 3,85 s hasta el primer cuadro; profile 0,42 s; release ~0,8 s hasta "Displayed".
+  La lentitud percibida era del modo depuración. Para probar como usuario: `flutter build apk --release` (firmado con clave debug
+  hasta la etapa 8). APK release universal: 56 MB → usar `--split-per-abi` en la etapa 8.
+- 52 pruebas en verde (incluye flujo completo bienvenida → asistente → Inicio, edición de moneda y deslizamiento entre pestañas).
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)
@@ -308,5 +333,4 @@ Luego, tareas pendientes de la etapa 0:
 ## 13. Pendientes / preguntas abiertas
 - Nombre definitivo de la app (por ahora "Mi Balance"; se descartaron "Cuadre" y "Bolsi").
 - ¿Dominio propio en el futuro? (no afecta el id ya fijado).
-- Categorías por defecto exactas (definir en etapa 2).
 - Elegir paquete de guía interactiva y verificar licencia (etapa 5).
