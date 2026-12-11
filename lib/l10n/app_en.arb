@@ -36,6 +36,7 @@
   "montoInvalido": "Invalid amount",
   "monedaTitulo": "Which currency will you use?",
   "monedaAyuda": "You can change the symbol and format later.",
+  "monedaElegir": "Currency",
   "monedaPersonalizada": "Other",
   "monedaCodigo": "Code",
   "monedaNombre": "Name",

@@ -125,6 +125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monedaAyuda => 'You can change the symbol and format later.';
 
   @override
+  String get monedaElegir => 'Currency';
+
+  @override
   String get monedaPersonalizada => 'Other';
 
   @override

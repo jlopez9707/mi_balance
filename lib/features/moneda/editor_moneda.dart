@@ -144,22 +144,32 @@ class EditorMonedaState extends State<EditorMoneda> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
+          DropdownButtonFormField<String>(
+            // La clave fuerza a mostrar la moneda que coincide con el código
+            // escrito a mano (o "Otra" si no coincide ninguna).
+            key: ValueKey(sugeridaActual?.codigo ?? ''),
+            initialValue: sugeridaActual?.codigo ?? '',
+            isExpanded: true,
+            decoration: InputDecoration(labelText: t.monedaElegir),
+            items: [
               for (final m in monedasSugeridas)
-                ChoiceChip(
-                  label: Text('${m.codigo} · ${m.nombre(t)}'),
-                  selected: sugeridaActual == m,
-                  onSelected: (_) => _aplicarSugerida(m, t),
+                DropdownMenuItem(
+                  value: m.codigo,
+                  child: Text(
+                    '${m.codigo} · ${m.nombre(t)} (${m.simbolo})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ChoiceChip(
-                label: Text(t.monedaPersonalizada),
-                selected: sugeridaActual == null,
-                onSelected: (_) => _elegirOtra(),
+              DropdownMenuItem(
+                value: '',
+                child: Text(t.monedaPersonalizada),
               ),
             ],
+            onChanged: (codigo) {
+              final m =
+                  monedasSugeridas.where((m) => m.codigo == codigo).firstOrNull;
+              m == null ? _elegirOtra() : _aplicarSugerida(m, t);
+            },
           ),
           const SizedBox(height: 20),
           Row(

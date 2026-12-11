@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Podrás cambiar el símbolo y el formato más adelante.'**
   String get monedaAyuda;
 
+  /// No description provided for @monedaElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get monedaElegir;
+
   /// No description provided for @monedaPersonalizada.
   ///
   /// In es, this message translates to:
