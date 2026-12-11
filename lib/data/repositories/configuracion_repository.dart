@@ -103,6 +103,10 @@ class ConfiguracionRepository {
         }
         await _libros.fijarLibroActivo(libroId);
         await _ajustes.guardar(ClavesAjustes.onboardingVisto, '1');
+        await _ajustes.guardar(
+          ClavesAjustes.guiaPrimerMovimiento,
+          ClavesAjustes.guiaPendiente,
+        );
         return libroId;
       });
 }

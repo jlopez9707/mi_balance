@@ -585,4 +585,162 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioAdministrar => 'Administrar';
+
+  @override
+  String get movBuscar => 'Buscar en notas y categorías';
+
+  @override
+  String get movFiltrar => 'Filtrar';
+
+  @override
+  String get movCerrarBusqueda => 'Cerrar búsqueda';
+
+  @override
+  String get filtrosTitulo => 'Filtros';
+
+  @override
+  String get filtroPeriodo => 'Período';
+
+  @override
+  String get filtroTodo => 'Todo';
+
+  @override
+  String get filtroEsteMes => 'Este mes';
+
+  @override
+  String get filtroMesAnterior => 'Mes anterior';
+
+  @override
+  String get filtroEsteAnio => 'Este año';
+
+  @override
+  String get filtroElegirFechas => 'Elegir fechas';
+
+  @override
+  String get filtroTipo => 'Tipo';
+
+  @override
+  String get filtroGastos => 'Gastos';
+
+  @override
+  String get filtroIngresos => 'Ingresos';
+
+  @override
+  String get filtroTransferencias => 'Transferencias';
+
+  @override
+  String get filtroAjustes => 'Ajustes de saldo';
+
+  @override
+  String get filtroCuenta => 'Cuenta';
+
+  @override
+  String get filtroCategoria => 'Categoría';
+
+  @override
+  String get filtroTodas => 'Todas';
+
+  @override
+  String get filtroLimpiar => 'Limpiar';
+
+  @override
+  String get filtroVerResultados => 'Ver resultados';
+
+  @override
+  String get filtroQuitar => 'Quitar filtro';
+
+  @override
+  String get filtroSinResultadosTitulo => 'Sin resultados';
+
+  @override
+  String get filtroSinResultadosMensaje =>
+      'Ningún movimiento coincide con la búsqueda o los filtros.';
+
+  @override
+  String filtroCantidad(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad movimientos',
+      one: '1 movimiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodoAnterior => 'Período anterior';
+
+  @override
+  String get periodoSiguiente => 'Período siguiente';
+
+  @override
+  String get resumenIngresos => 'Ingresos';
+
+  @override
+  String get resumenGastos => 'Gastos';
+
+  @override
+  String get resumenGanancia => 'Ganancia neta';
+
+  @override
+  String guiaPaso(int actual, int total) {
+    return 'Paso $actual de $total';
+  }
+
+  @override
+  String get guiaOmitir => 'Omitir guía';
+
+  @override
+  String get guiaSiguiente => 'Siguiente';
+
+  @override
+  String get guiaListo => '¡Listo!';
+
+  @override
+  String get guiaProbar => 'Probar';
+
+  @override
+  String get guiaBotonTitulo => 'Registra tu primer movimiento';
+
+  @override
+  String get guiaBotonTexto =>
+      'Con este botón anotas un gasto, un ingreso o una transferencia. Te mostramos cómo, paso a paso.';
+
+  @override
+  String get guiaTipoTitulo => 'Elige el tipo';
+
+  @override
+  String get guiaTipoTexto =>
+      '¿Gastaste, recibiste dinero o lo moviste entre tus cuentas?';
+
+  @override
+  String get guiaMontoTitulo => 'Escribe el monto';
+
+  @override
+  String get guiaMontoTexto =>
+      'Usa el teclado de abajo. También hace cuentas: si escribes 12+3, se guarda 15.';
+
+  @override
+  String get guiaCuentaTitulo => 'Elige la cuenta';
+
+  @override
+  String get guiaCuentaTexto =>
+      'De dónde sale el dinero (o adónde llega). La próxima vez aparecerá elegida la última que usaste.';
+
+  @override
+  String get guiaCategoriaTitulo => 'Elige la categoría';
+
+  @override
+  String get guiaCategoriaTexto =>
+      'Así sabrás en qué se va tu dinero. Si una categoría tiene subcategorías, aparecen debajo al tocarla.';
+
+  @override
+  String get guiaGuardarTitulo => 'Guarda';
+
+  @override
+  String get guiaGuardarTexto =>
+      'El saldo de la cuenta se actualiza solo. Puedes editar o borrar el movimiento desde el historial.';
+
+  @override
+  String get salirPresionaOtraVez => 'Presiona atrás otra vez para salir';
 }

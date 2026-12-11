@@ -582,4 +582,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inicioAdministrar => 'Manage';
+
+  @override
+  String get movBuscar => 'Search notes and categories';
+
+  @override
+  String get movFiltrar => 'Filter';
+
+  @override
+  String get movCerrarBusqueda => 'Close search';
+
+  @override
+  String get filtrosTitulo => 'Filters';
+
+  @override
+  String get filtroPeriodo => 'Period';
+
+  @override
+  String get filtroTodo => 'All time';
+
+  @override
+  String get filtroEsteMes => 'This month';
+
+  @override
+  String get filtroMesAnterior => 'Last month';
+
+  @override
+  String get filtroEsteAnio => 'This year';
+
+  @override
+  String get filtroElegirFechas => 'Pick dates';
+
+  @override
+  String get filtroTipo => 'Type';
+
+  @override
+  String get filtroGastos => 'Expenses';
+
+  @override
+  String get filtroIngresos => 'Income';
+
+  @override
+  String get filtroTransferencias => 'Transfers';
+
+  @override
+  String get filtroAjustes => 'Balance adjustments';
+
+  @override
+  String get filtroCuenta => 'Account';
+
+  @override
+  String get filtroCategoria => 'Category';
+
+  @override
+  String get filtroTodas => 'All';
+
+  @override
+  String get filtroLimpiar => 'Clear';
+
+  @override
+  String get filtroVerResultados => 'Show results';
+
+  @override
+  String get filtroQuitar => 'Remove filter';
+
+  @override
+  String get filtroSinResultadosTitulo => 'No results';
+
+  @override
+  String get filtroSinResultadosMensaje =>
+      'No transactions match your search or filters.';
+
+  @override
+  String filtroCantidad(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodoAnterior => 'Previous period';
+
+  @override
+  String get periodoSiguiente => 'Next period';
+
+  @override
+  String get resumenIngresos => 'Income';
+
+  @override
+  String get resumenGastos => 'Expenses';
+
+  @override
+  String get resumenGanancia => 'Net profit';
+
+  @override
+  String guiaPaso(int actual, int total) {
+    return 'Step $actual of $total';
+  }
+
+  @override
+  String get guiaOmitir => 'Skip guide';
+
+  @override
+  String get guiaSiguiente => 'Next';
+
+  @override
+  String get guiaListo => 'Done!';
+
+  @override
+  String get guiaProbar => 'Try it';
+
+  @override
+  String get guiaBotonTitulo => 'Record your first transaction';
+
+  @override
+  String get guiaBotonTexto =>
+      'Use this button to record an expense, an income or a transfer. We\'ll show you how, step by step.';
+
+  @override
+  String get guiaTipoTitulo => 'Choose the type';
+
+  @override
+  String get guiaTipoTexto =>
+      'Did you spend, receive money or move it between your accounts?';
+
+  @override
+  String get guiaMontoTitulo => 'Enter the amount';
+
+  @override
+  String get guiaMontoTexto =>
+      'Use the keypad below. It also does math: type 12+3 and 15 is saved.';
+
+  @override
+  String get guiaCuentaTitulo => 'Choose the account';
+
+  @override
+  String get guiaCuentaTexto =>
+      'Where the money comes from (or goes to). Next time, the last one you used will be selected.';
+
+  @override
+  String get guiaCategoriaTitulo => 'Choose the category';
+
+  @override
+  String get guiaCategoriaTexto =>
+      'This shows where your money goes. If a category has subcategories, they appear below when you tap it.';
+
+  @override
+  String get guiaGuardarTitulo => 'Save';
+
+  @override
+  String get guiaGuardarTexto =>
+      'The account balance updates by itself. You can edit or delete the transaction from the history.';
+
+  @override
+  String get salirPresionaOtraVez => 'Press back again to exit';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/reloj.dart';
 import 'local/app_database.dart';
 import 'repositories/ajustes_repository.dart';
 import 'repositories/categorias_repository.dart';
@@ -15,6 +16,9 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(db.close);
   return db;
 });
+
+/// Hora actual (las pruebas la fijan).
+final relojProvider = Provider<Reloj>((ref) => relojSistema);
 
 final ajustesRepositoryProvider = Provider<AjustesRepository>(
   (ref) => AjustesRepository(ref.watch(databaseProvider)),

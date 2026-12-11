@@ -312,6 +312,28 @@ Archivos creados:
 - 84 pruebas en verde (incluye UI: gasto con calculadora, transferencia, dividido, editar/eliminar, validación,
   desglose en Inicio, paginación del historial).
 
+### Etapa 5 — Resumen e historial ✅ (11/12/2026; probado en el teléfono)
+- `domain/filtro_movimientos.dart`: `Periodo` (mes/año/rango, [desde, hasta) en hora local, `anterior`/`siguiente`),
+  `FiltroMovimientos` (período, tipos, cuenta, categoría, texto; `copyWith` con funciones para quitar valores), `TotalesFiltro`.
+- `MovimientosDao.observarFiltrados`/`observarTotales` (SQL explícito con `customSelect`): cuenta = origen **o** destino;
+  categoría incluye subcategorías y partes de divididos (en los totales solo cuentan esas partes); búsqueda en nota y en el
+  nombre de la categoría (o su principal), con `LIKE` escapado (sin distinguir mayúsculas solo en ASCII).
+- Historial: búsqueda en la barra superior (espera 300 ms), botón de filtros con insignia, hoja de filtros (`filtros_ui.dart`),
+  barra con período navegable "‹ mes ›", chips quitables y totales de lo filtrado; "Sin resultados" con "Limpiar".
+- **Inicio** (decisión de esta etapa): tarjeta del mes (ingresos, gastos, ganancia neta; flechas para cambiar de mes).
+  Tocar una cifra abre el historial filtrado (mes + tipo). **Tocar una cuenta abre su historial** (antes abría su edición;
+  editar queda en Ajustes → Cuentas; se quitó la ruta `/cuenta/:id`). `verHistorial(context, ref, filtro)`.
+- `relojProvider` (hora actual inyectable); las pruebas de UI fijan "hoy" en `hoyEnPruebas` (15/12/2026).
+- **Guía interactiva propia** (`core/widgets/guia.dart`, sin dependencias): capa oscura con hueco sobre el elemento y
+  tarjeta "Paso n de 6". Paso 1 en Inicio sobre el "+" ("Probar" abre el formulario); pasos 2–6 en el formulario
+  (tipo, monto, cuenta, categoría, guardar). Estado en `ajustes.guia_primer_movimiento` (`pendiente`/`vista`) y en
+  `Sesion.guiaPendiente`: el asistente la deja pendiente; terminarla u omitirla la marca vista; "Ver tutorial de nuevo"
+  la reactiva y termina en Inicio.
+- **Botón atrás** (decisión del autor): en la raíz de Movimientos/Reportes/Ajustes lleva a Inicio; en Inicio el primer
+  atrás avisa "Presiona atrás otra vez para salir" y un segundo atrás en 2 s cierra la app (`PopScope` en `HomeShell`,
+  solo en rutas raíz; submenús y formularios cierran normal).
+- 101 pruebas en verde (incluye botón atrás, filtros contra SQLite, resumen del mes, búsqueda, hoja de filtros, guía completa/omitida).
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)
@@ -381,4 +403,3 @@ Luego, tareas pendientes de la etapa 0:
 ## 13. Pendientes / preguntas abiertas
 - Nombre definitivo de la app (por ahora "Mi Balance"; se descartaron "Cuadre" y "Bolsi").
 - ¿Dominio propio en el futuro? (no afecta el id ya fijado).
-- Elegir paquete de guía interactiva y verificar licencia (etapa 5).

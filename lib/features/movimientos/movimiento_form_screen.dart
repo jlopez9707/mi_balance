@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/settings/libro_activo.dart';
+import '../../core/settings/sesion_provider.dart';
 import '../../core/settings/moneda_activa_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculadora.dart';
@@ -10,6 +11,7 @@ import '../../core/utils/dinero.dart';
 import '../../core/utils/dinero_entrada.dart';
 import '../../core/widgets/campo_monto.dart';
 import '../../core/widgets/dialogos.dart';
+import '../../core/widgets/guia.dart';
 import '../../core/widgets/icono_circular.dart';
 import '../../data/local/app_database.dart';
 import '../../data/providers.dart';
@@ -63,6 +65,13 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
   bool _dividir = false;
   final List<_Parte> _partes = [];
   bool _teclado = true;
+
+  // Elementos que resalta la guía del primer movimiento.
+  final _claveTipo = GlobalKey();
+  final _claveMonto = GlobalKey();
+  final _claveCuenta = GlobalKey();
+  final _claveCategoria = GlobalKey();
+  final _claveGuardar = GlobalKey();
   Movimiento? _movimiento;
   bool _cargando = true;
   bool _guardando = false;
@@ -84,6 +93,45 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
     super.dispose();
   }
 
+  /// Pasos 2 a 6 de la guía (el 1 es el botón "+" en Inicio). Al terminarla
+  /// u omitirla no vuelve a mostrarse.
+  Future<void> _mostrarGuia() async {
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    await mostrarGuia(
+      context,
+      [
+        PasoGuia(
+          objetivo: _claveTipo,
+          titulo: t.guiaTipoTitulo,
+          texto: t.guiaTipoTexto,
+        ),
+        PasoGuia(
+          objetivo: _claveMonto,
+          titulo: t.guiaMontoTitulo,
+          texto: t.guiaMontoTexto,
+        ),
+        PasoGuia(
+          objetivo: _claveCuenta,
+          titulo: t.guiaCuentaTitulo,
+          texto: t.guiaCuentaTexto,
+        ),
+        PasoGuia(
+          objetivo: _claveCategoria,
+          titulo: t.guiaCategoriaTitulo,
+          texto: t.guiaCategoriaTexto,
+        ),
+        PasoGuia(
+          objetivo: _claveGuardar,
+          titulo: t.guiaGuardarTitulo,
+          texto: t.guiaGuardarTexto,
+        ),
+      ],
+      primerNumero: 2,
+    );
+    await ref.read(sesionProvider.notifier).terminarGuia();
+  }
+
   Future<void> _cargar() async {
     final moneda = (await ref.read(monedaActivaProvider.future))!;
     final saldos = await ref.read(saldosProvider.future);
@@ -101,6 +149,9 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
         _cuentaId = cuentaInicial;
         _cargando = false;
       });
+      if (ref.read(sesionProvider).guiaPendiente) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarGuia());
+      }
       return;
     }
 
@@ -310,6 +361,7 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: SegmentedButton<TipoMovimiento>(
+                key: _claveTipo,
                 showSelectedIcon: false,
                 segments: [
                   ButtonSegment(
@@ -330,6 +382,7 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
               ),
             ),
           _Pantalla(
+            key: _claveMonto,
             expresion: _expresion,
             formato: formato,
             tipo: _tipo,
@@ -361,6 +414,7 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
                     )
                   else
                     _SelectorCategoria(
+                      key: _claveCategoria,
                       tipo: tipoCategoriaPara(_tipo)!,
                       seleccionada: _categoriaId,
                       onChanged: (id) => setState(() => _categoriaId = id),
@@ -414,14 +468,17 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            key: const Key('guardar_movimiento'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+          child: KeyedSubtree(
+            key: _claveGuardar,
+            child: FilledButton.icon(
+              key: const Key('guardar_movimiento'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _guardando ? null : () => _guardar(formato.decimales),
+              icon: const Icon(Icons.check),
+              label: Text(t.guardar),
             ),
-            onPressed: _guardando ? null : () => _guardar(formato.decimales),
-            icon: const Icon(Icons.check),
-            label: Text(t.guardar),
           ),
         ),
       ),
@@ -468,7 +525,10 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
     if (_tipo != TipoMovimiento.transferencia) {
       return [
         _Titulo(t.movCuenta),
-        chips(_cuentaId, (id) => setState(() => _cuentaId = id)),
+        KeyedSubtree(
+          key: _claveCuenta,
+          child: chips(_cuentaId, (id) => setState(() => _cuentaId = id)),
+        ),
       ];
     }
     return [
@@ -512,6 +572,7 @@ class _Titulo extends StatelessWidget {
 /// Monto grande con la operación en curso encima.
 class _Pantalla extends StatelessWidget {
   const _Pantalla({
+    super.key,
     required this.expresion,
     required this.formato,
     required this.tipo,
@@ -574,6 +635,7 @@ class _Pantalla extends StatelessWidget {
 /// aparecen debajo para afinar.
 class _SelectorCategoria extends ConsumerWidget {
   const _SelectorCategoria({
+    super.key,
     required this.tipo,
     required this.seleccionada,
     required this.onChanged,

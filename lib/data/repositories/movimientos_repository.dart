@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/utils/ids.dart';
 import '../../core/utils/reloj.dart';
 import '../../domain/enums.dart';
+import '../../domain/filtro_movimientos.dart';
 import '../../domain/reglas.dart';
 import '../../domain/saldos.dart';
 import '../local/app_database.dart';
@@ -62,6 +63,20 @@ class MovimientosRepository {
 
   Stream<List<Movimiento>> observarRecientes(String libroId, {int? limite}) =>
       _db.movimientosDao.observarRecientes(libroId, limite: limite);
+
+  /// Historial con filtros (RF-07), más recientes primero.
+  Stream<List<Movimiento>> observarFiltrados(
+    String libroId,
+    FiltroMovimientos filtro, {
+    int? limite,
+  }) =>
+      _db.movimientosDao.observarFiltrados(libroId, filtro, limite: limite);
+
+  Stream<TotalesFiltro> observarTotales(
+    String libroId,
+    FiltroMovimientos filtro,
+  ) =>
+      _db.movimientosDao.observarTotales(libroId, filtro);
 
   Stream<bool> observarHayMovimientos(String libroId) =>
       _db.movimientosDao.observarHayMovimientos(libroId);

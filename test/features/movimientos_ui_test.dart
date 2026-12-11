@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mi_balance/domain/enums.dart';
 import 'package:mi_balance/features/cuentas/cuentas_screen.dart';
+import 'package:mi_balance/features/movimientos/fila_movimiento.dart';
 import 'package:mi_balance/features/movimientos/movimientos_providers.dart';
 import 'package:mi_balance/features/movimientos/movimientos_screen.dart';
 
@@ -155,9 +156,10 @@ void main() {
     expect(find.text('Bs. 250,00'), findsOneWidget); // Banco
     expect(find.text('Aún no hay movimientos'), findsNothing);
 
-    // Tocar una cuenta abre su edición sin salir de Inicio.
+    // Tocar una cuenta abre su historial filtrado.
     await tocar(tester, find.widgetWithText(FilaCuenta, 'Banco').first);
-    expect(find.text('Editar cuenta'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Banco'), findsOneWidget);
+    expect(find.byType(FilaMovimiento), findsOneWidget);
   });
 
   testWidgets('un solo botón +, fijo entre pestañas y oculto en Ajustes',

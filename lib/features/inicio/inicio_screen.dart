@@ -4,15 +4,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/settings/moneda_activa_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/dinero.dart';
 import '../../data/repositories/libros_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../cuentas/cuentas_providers.dart';
 import '../cuentas/cuentas_screen.dart';
+import '../../domain/enums.dart';
+import '../../domain/filtro_movimientos.dart';
+import '../movimientos/filtros_ui.dart';
 import '../movimientos/movimientos_providers.dart';
 
-/// "¿Dónde está mi dinero?": saldo total y desglose por cuenta.
-/// (Resumen del mes: Etapa 5.)
+/// "¿Dónde está mi dinero?": saldo total, resumen del mes (RF-06) y desglose
+/// por cuenta. Tocar el resumen o una cuenta abre el historial filtrado.
 class InicioScreen extends ConsumerWidget {
   const InicioScreen({super.key});
 
@@ -62,6 +66,7 @@ class InicioScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                _ResumenMes(formato: formato),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
                   child: Row(
@@ -82,7 +87,15 @@ class InicioScreen extends ConsumerWidget {
                 ),
                 for (final c
                     in saldos.cuentas.where((c) => !c.cuenta.archivada))
-                  FilaCuenta(item: c, formato: formato, desdeInicio: true),
+                  FilaCuenta(
+                    item: c,
+                    formato: formato,
+                    onTap: () => verHistorial(
+                      context,
+                      ref,
+                      FiltroMovimientos(cuentaId: c.cuenta.id),
+                    ),
+                  ),
                 // Aviso de primer uso (RF-26) hasta registrar algo.
                 if (hayMovimientos == false)
                   Card(
@@ -98,6 +111,126 @@ class InicioScreen extends ConsumerWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// Ingresos, gastos y ganancia neta del mes, con flechas para cambiar de mes.
+class _ResumenMes extends ConsumerWidget {
+  const _ResumenMes({required this.formato});
+
+  final FormatoMoneda formato;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final mes = ref.watch(mesResumenProvider);
+    final resumen = ref.watch(resumenMesProvider).value;
+
+    void ver({Set<TipoMovimiento> tipos = const {}}) => verHistorial(
+          context,
+          ref,
+          FiltroMovimientos(periodo: mes, tipos: tipos),
+        );
+
+    final ganancia = resumen?.gananciaNeta ?? 0;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+        child: Column(
+          children: [
+            SelectorPeriodo(
+              key: const Key('selector_mes_inicio'),
+              periodo: mes,
+              onCambio: ref.read(mesResumenProvider.notifier).fijar,
+              onTapEtiqueta: ver,
+            ),
+            Row(
+              children: [
+                _Cifra(
+                  key: const Key('resumen_ingresos'),
+                  etiqueta: t.resumenIngresos,
+                  monto: resumen?.ingresos,
+                  formato: formato,
+                  color: AppTheme.ingreso,
+                  onTap: () => ver(tipos: const {TipoMovimiento.ingreso}),
+                ),
+                _Cifra(
+                  key: const Key('resumen_gastos'),
+                  etiqueta: t.resumenGastos,
+                  monto: resumen?.gastos,
+                  formato: formato,
+                  color: AppTheme.gasto,
+                  onTap: () => ver(tipos: const {TipoMovimiento.gasto}),
+                ),
+                _Cifra(
+                  key: const Key('resumen_ganancia'),
+                  etiqueta: t.resumenGanancia,
+                  monto: resumen?.gananciaNeta,
+                  formato: formato,
+                  color: ganancia < 0 ? AppTheme.gasto : null,
+                  onTap: ver,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Cifra extends StatelessWidget {
+  const _Cifra({
+    super.key,
+    required this.etiqueta,
+    required this.monto,
+    required this.formato,
+    required this.onTap,
+    this.color,
+  });
+
+  final String etiqueta;
+  final int? monto;
+  final FormatoMoneda formato;
+  final Color? color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                etiqueta,
+                style: theme.textTheme.labelMedium,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  monto == null ? '—' : formatearMonto(monto!, formato),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -29,7 +29,9 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen> {
 
   Future<void> _terminar() async {
     if (widget.esTutorial) {
-      context.pop();
+      // Tras la bienvenida, la guía del primer movimiento empieza en Inicio.
+      await ref.read(sesionProvider.notifier).reactivarGuia();
+      if (mounted) context.go(Rutas.inicio);
       return;
     }
     await ref.read(sesionProvider.notifier).marcarBienvenidaVista();

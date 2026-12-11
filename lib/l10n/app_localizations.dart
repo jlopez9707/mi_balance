@@ -1177,6 +1177,288 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administrar'**
   String get inicioAdministrar;
+
+  /// No description provided for @movBuscar.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en notas y categorías'**
+  String get movBuscar;
+
+  /// No description provided for @movFiltrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar'**
+  String get movFiltrar;
+
+  /// No description provided for @movCerrarBusqueda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar búsqueda'**
+  String get movCerrarBusqueda;
+
+  /// No description provided for @filtrosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get filtrosTitulo;
+
+  /// No description provided for @filtroPeriodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Período'**
+  String get filtroPeriodo;
+
+  /// No description provided for @filtroTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get filtroTodo;
+
+  /// No description provided for @filtroEsteMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get filtroEsteMes;
+
+  /// No description provided for @filtroMesAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get filtroMesAnterior;
+
+  /// No description provided for @filtroEsteAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Este año'**
+  String get filtroEsteAnio;
+
+  /// No description provided for @filtroElegirFechas.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fechas'**
+  String get filtroElegirFechas;
+
+  /// No description provided for @filtroTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get filtroTipo;
+
+  /// No description provided for @filtroGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get filtroGastos;
+
+  /// No description provided for @filtroIngresos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get filtroIngresos;
+
+  /// No description provided for @filtroTransferencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencias'**
+  String get filtroTransferencias;
+
+  /// No description provided for @filtroAjustes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes de saldo'**
+  String get filtroAjustes;
+
+  /// No description provided for @filtroCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get filtroCuenta;
+
+  /// No description provided for @filtroCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get filtroCategoria;
+
+  /// No description provided for @filtroTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get filtroTodas;
+
+  /// No description provided for @filtroLimpiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get filtroLimpiar;
+
+  /// No description provided for @filtroVerResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver resultados'**
+  String get filtroVerResultados;
+
+  /// No description provided for @filtroQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtro'**
+  String get filtroQuitar;
+
+  /// No description provided for @filtroSinResultadosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get filtroSinResultadosTitulo;
+
+  /// No description provided for @filtroSinResultadosMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún movimiento coincide con la búsqueda o los filtros.'**
+  String get filtroSinResultadosMensaje;
+
+  /// No description provided for @filtroCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 movimiento} other{{cantidad} movimientos}}'**
+  String filtroCantidad(int cantidad);
+
+  /// No description provided for @periodoAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Período anterior'**
+  String get periodoAnterior;
+
+  /// No description provided for @periodoSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Período siguiente'**
+  String get periodoSiguiente;
+
+  /// No description provided for @resumenIngresos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get resumenIngresos;
+
+  /// No description provided for @resumenGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get resumenGastos;
+
+  /// No description provided for @resumenGanancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia neta'**
+  String get resumenGanancia;
+
+  /// No description provided for @guiaPaso.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {actual} de {total}'**
+  String guiaPaso(int actual, int total);
+
+  /// No description provided for @guiaOmitir.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir guía'**
+  String get guiaOmitir;
+
+  /// No description provided for @guiaSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get guiaSiguiente;
+
+  /// No description provided for @guiaListo.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Listo!'**
+  String get guiaListo;
+
+  /// No description provided for @guiaProbar.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar'**
+  String get guiaProbar;
+
+  /// No description provided for @guiaBotonTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra tu primer movimiento'**
+  String get guiaBotonTitulo;
+
+  /// No description provided for @guiaBotonTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Con este botón anotas un gasto, un ingreso o una transferencia. Te mostramos cómo, paso a paso.'**
+  String get guiaBotonTexto;
+
+  /// No description provided for @guiaTipoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el tipo'**
+  String get guiaTipoTitulo;
+
+  /// No description provided for @guiaTipoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Gastaste, recibiste dinero o lo moviste entre tus cuentas?'**
+  String get guiaTipoTexto;
+
+  /// No description provided for @guiaMontoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el monto'**
+  String get guiaMontoTitulo;
+
+  /// No description provided for @guiaMontoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa el teclado de abajo. También hace cuentas: si escribes 12+3, se guarda 15.'**
+  String get guiaMontoTexto;
+
+  /// No description provided for @guiaCuentaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la cuenta'**
+  String get guiaCuentaTitulo;
+
+  /// No description provided for @guiaCuentaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'De dónde sale el dinero (o adónde llega). La próxima vez aparecerá elegida la última que usaste.'**
+  String get guiaCuentaTexto;
+
+  /// No description provided for @guiaCategoriaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la categoría'**
+  String get guiaCategoriaTitulo;
+
+  /// No description provided for @guiaCategoriaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Así sabrás en qué se va tu dinero. Si una categoría tiene subcategorías, aparecen debajo al tocarla.'**
+  String get guiaCategoriaTexto;
+
+  /// No description provided for @guiaGuardarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda'**
+  String get guiaGuardarTitulo;
+
+  /// No description provided for @guiaGuardarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El saldo de la cuenta se actualiza solo. Puedes editar o borrar el movimiento desde el historial.'**
+  String get guiaGuardarTexto;
+
+  /// No description provided for @salirPresionaOtraVez.
+  ///
+  /// In es, this message translates to:
+  /// **'Presiona atrás otra vez para salir'**
+  String get salirPresionaOtraVez;
 }
 
 class _AppLocalizationsDelegate

@@ -5,10 +5,23 @@ import '../../data/repositories/ajustes_repository.dart';
 
 /// Estado de arranque: ¿ya se configuró la app? ¿con qué libro trabaja?
 class Sesion {
-  const Sesion({this.libroActivoId, this.bienvenidaVista = false});
+  const Sesion({
+    this.libroActivoId,
+    this.bienvenidaVista = false,
+    this.guiaPendiente = false,
+  });
 
   final String? libroActivoId;
   final bool bienvenidaVista;
+
+  /// Mostrar la guía del primer movimiento (RF-26).
+  final bool guiaPendiente;
+
+  Sesion copyWith({bool? bienvenidaVista, bool? guiaPendiente}) => Sesion(
+        libroActivoId: libroActivoId,
+        bienvenidaVista: bienvenidaVista ?? this.bienvenidaVista,
+        guiaPendiente: guiaPendiente ?? this.guiaPendiente,
+      );
 
   bool get configurada => libroActivoId != null;
 }
@@ -28,15 +41,34 @@ class SesionNotifier extends Notifier<Sesion> {
     await ref
         .read(ajustesRepositoryProvider)
         .guardar(ClavesAjustes.onboardingVisto, '1');
-    state = Sesion(libroActivoId: state.libroActivoId, bienvenidaVista: true);
+    state = state.copyWith(bienvenidaVista: true);
   }
 
-  /// El asistente ya guardó todo; solo se actualiza el estado en memoria.
-  void configuracionCompletada(String libroId) =>
-      state = Sesion(libroActivoId: libroId, bienvenidaVista: true);
+  /// El asistente ya guardó todo (guía incluida); solo cambia la memoria.
+  void configuracionCompletada(String libroId) => state = Sesion(
+        libroActivoId: libroId,
+        bienvenidaVista: true,
+        guiaPendiente: true,
+      );
+
+  /// "Ver tutorial de nuevo": la guía vuelve a mostrarse.
+  Future<void> reactivarGuia() => _guardarGuia(pendiente: true);
+
+  /// Guía terminada u omitida: no vuelve a mostrarse sola.
+  Future<void> terminarGuia() => _guardarGuia(pendiente: false);
+
+  Future<void> _guardarGuia({required bool pendiente}) async {
+    state = state.copyWith(guiaPendiente: pendiente);
+    await ref.read(ajustesRepositoryProvider).guardar(
+          ClavesAjustes.guiaPrimerMovimiento,
+          pendiente ? ClavesAjustes.guiaPendiente : ClavesAjustes.guiaVista,
+        );
+  }
 }
 
 Future<Sesion> cargarSesion(AjustesRepository ajustes) async => Sesion(
       libroActivoId: await ajustes.leer(ClavesAjustes.libroActivo),
       bienvenidaVista: await ajustes.leer(ClavesAjustes.onboardingVisto) == '1',
+      guiaPendiente: await ajustes.leer(ClavesAjustes.guiaPrimerMovimiento) ==
+          ClavesAjustes.guiaPendiente,
     );

@@ -32,6 +32,9 @@ void prepararPantalla(WidgetTester tester) {
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 }
 
+/// "Hoy" para las pantallas en las pruebas de UI (mes del resumen, filtros).
+final hoyEnPruebas = DateTime(2026, 12, 15, 12);
+
 /// Desmonta la app para cerrar consultas observadas antes de leer la base.
 Future<void> desmontar(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
@@ -50,6 +53,7 @@ Future<void> desmontar(WidgetTester tester) async {
 Future<Escenario> montarApp(
   WidgetTester tester, {
   Future<void> Function(Escenario e)? preparar,
+  bool guiaPendiente = false,
 }) async {
   prepararPantalla(tester);
   final e = (await tester.runAsync(() async {
@@ -64,8 +68,15 @@ Future<Escenario> montarApp(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(e.db),
+        relojProvider.overrideWithValue(
+          () => hoyEnPruebas.millisecondsSinceEpoch,
+        ),
         sesionInicialProvider.overrideWithValue(
-          Sesion(libroActivoId: e.libroId, bienvenidaVista: true),
+          Sesion(
+            libroActivoId: e.libroId,
+            bienvenidaVista: true,
+            guiaPendiente: guiaPendiente,
+          ),
         ),
       ],
       child: const MiBalanceApp(),

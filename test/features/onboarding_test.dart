@@ -65,12 +65,16 @@ void main() {
     expect(find.text('Paso 3 de 3'), findsOneWidget);
     await tocarYGuardar(tester, 'Listo');
 
-    // Inicio
+    // Inicio, con la guía del primer movimiento.
     expect(find.byType(NavigationBar), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    await asentar(tester);
+    expect(find.text('Registra tu primer movimiento'), findsOneWidget);
     await desmontar(tester);
     await tester.runAsync(() async {
       final sesion = await cargarSesion(AjustesRepository(db));
       expect(sesion.configurada, isTrue);
+      expect(sesion.guiaPendiente, isTrue);
       final cuentas = await db.select(db.cuentas).get();
       expect(cuentas.single.nombre, 'Efectivo');
       expect(cuentas.single.saldoInicial, 15050);

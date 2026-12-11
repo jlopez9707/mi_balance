@@ -36,7 +36,6 @@ abstract final class Rutas {
   static const cuentas = '/ajustes/cuentas';
   static const cuentaNueva = '/ajustes/cuentas/nueva';
   static String cuenta(String id) => '/ajustes/cuentas/$id';
-  static String cuentaDesdeInicio(String id) => '/cuenta/$id';
   static const categorias = '/ajustes/categorias';
   static String categoriaNueva(TipoCategoria tipo, {String? padreId}) => Uri(
         path: '/ajustes/categorias/nueva',
@@ -91,11 +90,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/movimiento/:id',
         builder: (context, state) =>
             MovimientoFormScreen(movimientoId: state.pathParameters['id']),
-      ),
-      GoRoute(
-        path: '/cuenta/:id',
-        builder: (context, state) =>
-            CuentaFormScreen(cuentaId: state.pathParameters['id']),
       ),
       GoRoute(
         path: Rutas.tutorial,

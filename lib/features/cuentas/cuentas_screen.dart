@@ -100,14 +100,14 @@ class FilaCuenta extends StatelessWidget {
     super.key,
     required this.item,
     required this.formato,
-    this.desdeInicio = false,
+    this.onTap,
   });
 
   final CuentaConSaldo item;
   final FormatoMoneda formato;
 
-  /// Desde Inicio se abre en pantalla completa (sin cambiar a Ajustes).
-  final bool desdeInicio;
+  /// Sin valor, abre la cuenta para editarla (Ajustes → Cuentas).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -132,9 +132,7 @@ class FilaCuenta extends StatelessWidget {
           color: item.saldo < 0 ? AppTheme.gasto : null,
         ),
       ),
-      onTap: () => desdeInicio
-          ? context.push(Rutas.cuentaDesdeInicio(cuenta.id))
-          : context.go(Rutas.cuenta(cuenta.id)),
+      onTap: onTap ?? () => context.go(Rutas.cuenta(cuenta.id)),
     );
   }
 }

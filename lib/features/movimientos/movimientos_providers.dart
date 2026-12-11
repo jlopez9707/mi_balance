@@ -4,14 +4,34 @@ import '../../core/settings/libro_activo.dart';
 import '../../data/local/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/enums.dart';
+import '../../domain/filtro_movimientos.dart';
+import '../../domain/saldos.dart';
 import '../categorias/categorias_providers.dart';
 import '../cuentas/cuentas_providers.dart';
 
 /// Cuántos movimientos se cargan por página en el historial.
 const movimientosPorPagina = 30;
 
+/// Filtros y búsqueda del historial (RF-07).
+final filtroMovimientosProvider =
+    NotifierProvider<FiltroMovimientosNotifier, FiltroMovimientos>(
+  FiltroMovimientosNotifier.new,
+);
+
+class FiltroMovimientosNotifier extends Notifier<FiltroMovimientos> {
+  @override
+  FiltroMovimientos build() => FiltroMovimientos.vacio;
+
+  void fijar(FiltroMovimientos filtro) => state = filtro;
+
+  void buscar(String texto) => state = state.copyWith(texto: texto);
+
+  void limpiar() => state = FiltroMovimientos.vacio;
+}
+
 /// Cuántos movimientos del historial están cargados. Crece de a
-/// [movimientosPorPagina] al llegar al final de la lista.
+/// [movimientosPorPagina] al llegar al final de la lista y vuelve a una
+/// página al cambiar el filtro.
 final limiteMovimientosProvider =
     NotifierProvider<LimiteMovimientosNotifier, int>(
   LimiteMovimientosNotifier.new,
@@ -19,7 +39,10 @@ final limiteMovimientosProvider =
 
 class LimiteMovimientosNotifier extends Notifier<int> {
   @override
-  int build() => movimientosPorPagina;
+  int build() {
+    ref.watch(filtroMovimientosProvider);
+    return movimientosPorPagina;
+  }
 
   void cargarMas() => state += movimientosPorPagina;
 }
@@ -31,18 +54,55 @@ class PaginaMovimientos {
   final bool hayMas;
 }
 
-/// Movimientos más recientes del libro activo, hasta el límite cargado.
-/// Pide uno de más para saber si quedan otros por cargar.
+/// Movimientos del libro activo que cumplen el filtro, hasta el límite
+/// cargado. Pide uno de más para saber si quedan otros por cargar.
 final movimientosProvider = StreamProvider<PaginaMovimientos>((ref) {
   final limite = ref.watch(limiteMovimientosProvider);
   return ref
       .watch(movimientosRepositoryProvider)
-      .observarRecientes(ref.watch(libroActivoIdProvider), limite: limite + 1)
+      .observarFiltrados(
+        ref.watch(libroActivoIdProvider),
+        ref.watch(filtroMovimientosProvider),
+        limite: limite + 1,
+      )
       .map(
         (movs) => PaginaMovimientos(
           movs.take(limite).toList(),
           hayMas: movs.length > limite,
         ),
+      );
+});
+
+/// Cantidad y totales de lo filtrado (solo se usa con un filtro activo).
+final totalesFiltroProvider = StreamProvider<TotalesFiltro>(
+  (ref) => ref.watch(movimientosRepositoryProvider).observarTotales(
+        ref.watch(libroActivoIdProvider),
+        ref.watch(filtroMovimientosProvider),
+      ),
+);
+
+/// Mes que muestra el resumen de Inicio (RF-06); empieza en el actual.
+final mesResumenProvider = NotifierProvider<MesResumenNotifier, Periodo>(
+  MesResumenNotifier.new,
+);
+
+class MesResumenNotifier extends Notifier<Periodo> {
+  @override
+  Periodo build() {
+    final ahora = ref.watch(relojProvider)();
+    return Periodo.mes(DateTime.fromMillisecondsSinceEpoch(ahora));
+  }
+
+  void fijar(Periodo mes) => state = mes;
+}
+
+/// Ingresos, gastos y ganancia neta del mes elegido en Inicio.
+final resumenMesProvider = StreamProvider<ResumenPeriodo>((ref) {
+  final mes = ref.watch(mesResumenProvider);
+  return ref.watch(movimientosRepositoryProvider).observarResumen(
+        ref.watch(libroActivoIdProvider),
+        desde: mes.desde,
+        hasta: mes.hasta,
       );
 });
 

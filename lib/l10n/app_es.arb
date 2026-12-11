@@ -132,7 +132,10 @@
   "cuentaAjustePrevio": "Se registrará un ajuste de {monto}.",
   "@cuentaAjustePrevio": {
     "placeholders": {
-      "monto": {"type": "String", "example": "+Bs. 100,00"}
+      "monto": {
+        "type": "String",
+        "example": "+Bs. 100,00"
+      }
     }
   },
   "cuentaEliminarTitulo": "¿Eliminar la cuenta?",
@@ -229,5 +232,69 @@
       }
     }
   },
-  "inicioAdministrar": "Administrar"
+  "inicioAdministrar": "Administrar",
+  "movBuscar": "Buscar en notas y categorías",
+  "movFiltrar": "Filtrar",
+  "movCerrarBusqueda": "Cerrar búsqueda",
+  "filtrosTitulo": "Filtros",
+  "filtroPeriodo": "Período",
+  "filtroTodo": "Todo",
+  "filtroEsteMes": "Este mes",
+  "filtroMesAnterior": "Mes anterior",
+  "filtroEsteAnio": "Este año",
+  "filtroElegirFechas": "Elegir fechas",
+  "filtroTipo": "Tipo",
+  "filtroGastos": "Gastos",
+  "filtroIngresos": "Ingresos",
+  "filtroTransferencias": "Transferencias",
+  "filtroAjustes": "Ajustes de saldo",
+  "filtroCuenta": "Cuenta",
+  "filtroCategoria": "Categoría",
+  "filtroTodas": "Todas",
+  "filtroLimpiar": "Limpiar",
+  "filtroVerResultados": "Ver resultados",
+  "filtroQuitar": "Quitar filtro",
+  "filtroSinResultadosTitulo": "Sin resultados",
+  "filtroSinResultadosMensaje": "Ningún movimiento coincide con la búsqueda o los filtros.",
+  "filtroCantidad": "{cantidad, plural, =1{1 movimiento} other{{cantidad} movimientos}}",
+  "@filtroCantidad": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "periodoAnterior": "Período anterior",
+  "periodoSiguiente": "Período siguiente",
+  "resumenIngresos": "Ingresos",
+  "resumenGastos": "Gastos",
+  "resumenGanancia": "Ganancia neta",
+  "guiaPaso": "Paso {actual} de {total}",
+  "@guiaPaso": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guiaOmitir": "Omitir guía",
+  "guiaSiguiente": "Siguiente",
+  "guiaListo": "¡Listo!",
+  "guiaProbar": "Probar",
+  "guiaBotonTitulo": "Registra tu primer movimiento",
+  "guiaBotonTexto": "Con este botón anotas un gasto, un ingreso o una transferencia. Te mostramos cómo, paso a paso.",
+  "guiaTipoTitulo": "Elige el tipo",
+  "guiaTipoTexto": "¿Gastaste, recibiste dinero o lo moviste entre tus cuentas?",
+  "guiaMontoTitulo": "Escribe el monto",
+  "guiaMontoTexto": "Usa el teclado de abajo. También hace cuentas: si escribes 12+3, se guarda 15.",
+  "guiaCuentaTitulo": "Elige la cuenta",
+  "guiaCuentaTexto": "De dónde sale el dinero (o adónde llega). La próxima vez aparecerá elegida la última que usaste.",
+  "guiaCategoriaTitulo": "Elige la categoría",
+  "guiaCategoriaTexto": "Así sabrás en qué se va tu dinero. Si una categoría tiene subcategorías, aparecen debajo al tocarla.",
+  "guiaGuardarTitulo": "Guarda",
+  "guiaGuardarTexto": "El saldo de la cuenta se actualiza solo. Puedes editar o borrar el movimiento desde el historial.",
+  "salirPresionaOtraVez": "Presiona atrás otra vez para salir"
 }

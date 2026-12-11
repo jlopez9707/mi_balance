@@ -10,6 +10,11 @@ abstract final class ClavesAjustes {
   static const modoAlmacenamiento = 'modo_almacenamiento';
   static const tamanoFuente = 'tamano_fuente';
   static const ultimaCuenta = 'ultima_cuenta_id';
+
+  /// Guía del primer movimiento: [guiaPendiente] o [guiaVista].
+  static const guiaPrimerMovimiento = 'guia_primer_movimiento';
+  static const guiaPendiente = 'pendiente';
+  static const guiaVista = 'vista';
 }
 
 class AjustesRepository {
