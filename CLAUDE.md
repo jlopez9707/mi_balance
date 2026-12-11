@@ -29,7 +29,7 @@
 | Almacenamiento | **Configurable**, por defecto **solo local**. Modos: Solo local (MVP) · Local + respaldo (MVP) · Sincronización nube (fase 3) · Compartido (fase 4) |
 | Monedas | **MVP con una sola moneda**, elegida en el asistente inicial. Sin tasas en el MVP |
 | Multimoneda | Fase 2: monedas configurables, tipos de tasa (BCV, USDT, personalizada), histórico, copia de tasa por movimiento |
-| Edición de moneda (MVP) | Se puede editar símbolo, nombre y formato; **no se convierten montos** (pendiente de confirmar, propuesta aceptada implícitamente) |
+| Edición de moneda (MVP) | Se puede editar símbolo, nombre y formato; **no se convierten montos** (implementado en etapa 1) |
 | Configuración inicial | **Asistente al inicio** (no monedas precargadas) |
 | Tutorial | Sí: bienvenida corta + guía interactiva + ayudas en contexto (RF-26) |
 | Stack | **Flutter** (elegido frente a React Native + Expo y Kotlin nativo) |
@@ -221,6 +221,24 @@ Archivos creados:
 **Nota original:** no se pudo compilar desde la sesión de planificación (sin acceso a Flutter/pub.dev). Puede requerir ajustes menores
 (p. ej. la generación de l10n si la versión de Flutter es antigua).
 
+### Etapa 1 — Datos ✅ (11/12/2026; tema persistido verificado en el teléfono)
+- Dependencias: `drift`, `drift_flutter`, `uuid`; dev: `drift_dev`, `build_runner`. Generar con `dart run build_runner build`.
+- `lib/domain/`: `enums.dart` (se guardan por `name`: no renombrar), `saldos.dart` (`calcularSaldos`, `calcularResumen`),
+  `reglas.dart` (`validarMovimiento`, `validarPartes`, `ReglaIncumplida`/`MotivoInvalido`).
+- `lib/core/utils/`: `dinero.dart` (`formatearMonto`/`parsearMonto` solo con enteros), `ids.dart` (UUID v7), `reloj.dart`.
+- `lib/data/local/`: `tablas.dart` (7 tablas + índices + CHECKs), `app_database.dart` (schemaVersion 1, `PRAGMA foreign_keys = ON`),
+  `daos/` (ajustes, libros+monedas, cuentas, categorías, movimientos). Esquema exportado en `drift_schemas/` (`dart run drift_dev make-migrations`).
+- `lib/data/repositories/`: ajustes, libros (+moneda), cuentas (saldos calculados), categorías (subcategorías 1 nivel), movimientos (partes, resumen).
+  Eliminar cuenta/categoría en uso → se **archiva** (`ResultadoBorrado`). `lib/data/providers.dart` expone todo a Riverpod.
+- Tema persistido en `ajustes` (`temaInicialProvider` se carga en `main.dart` antes de `runApp`).
+- 42 pruebas en verde (dominio, dinero, repositorios contra SQLite en memoria, tema).
+- **Decisiones de esta etapa (confirmadas por el autor):**
+  - `ajuste` es el único tipo con monto con signo (≠ 0); no cuenta en la ganancia neta.
+  - `monedas` añade `separador_miles` y `separador_decimal` (para el "formato" del asistente, RF-25).
+  - Subcategorías de un solo nivel; la categoría debe coincidir con el tipo del movimiento.
+  - Una categoría con subcategorías vigentes se archiva en vez de borrarse.
+  - El saldo total suma las cuentas con `incluir_en_total` (archivadas incluidas si tienen saldo).
+
 ---
 
 ## 10. Próximos pasos inmediatos (en tu Mac / VS Code)
@@ -290,6 +308,5 @@ Luego, tareas pendientes de la etapa 0:
 ## 13. Pendientes / preguntas abiertas
 - Nombre definitivo de la app (por ahora "Mi Balance"; se descartaron "Cuadre" y "Bolsi").
 - ¿Dominio propio en el futuro? (no afecta el id ya fijado).
-- Confirmar regla de edición de la moneda en el MVP (editar formato sin convertir montos).
 - Categorías por defecto exactas (definir en etapa 2).
 - Elegir paquete de guía interactiva y verificar licencia (etapa 5).

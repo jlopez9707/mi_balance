@@ -1,0 +1,164 @@
+import 'package:drift/drift.dart';
+
+import '../../core/utils/ids.dart';
+import '../../core/utils/reloj.dart';
+import '../../domain/enums.dart';
+import '../../domain/reglas.dart';
+import '../../domain/saldos.dart';
+import '../local/app_database.dart';
+import 'resultado_borrado.dart';
+
+class CuentaConSaldo {
+  const CuentaConSaldo(this.cuenta, this.saldo);
+
+  final Cuenta cuenta;
+  final int saldo;
+}
+
+class SaldosLibro {
+  const SaldosLibro(this.cuentas);
+
+  final List<CuentaConSaldo> cuentas;
+
+  /// Saldo total: suma de las cuentas marcadas "incluir en total".
+  int get total => cuentas
+      .where((c) => c.cuenta.incluirEnTotal)
+      .fold(0, (suma, c) => suma + c.saldo);
+
+  int saldoDe(String cuentaId) =>
+      cuentas.firstWhere((c) => c.cuenta.id == cuentaId).saldo;
+}
+
+class CuentasRepository {
+  CuentasRepository(this._db, {Reloj reloj = relojSistema}) : _reloj = reloj;
+
+  final AppDatabase _db;
+  final Reloj _reloj;
+
+  Stream<List<Cuenta>> observar(
+    String libroId, {
+    bool incluirArchivadas = false,
+  }) =>
+      _db.cuentasDao
+          .observarDelLibro(libroId, incluirArchivadas: incluirArchivadas);
+
+  Future<Cuenta?> porId(String id) => _db.cuentasDao.porId(id);
+
+  Future<String> crear({
+    required String libroId,
+    required String monedaId,
+    required String nombre,
+    required TipoCuenta tipo,
+    int saldoInicial = 0,
+    bool incluirEnTotal = true,
+    String? icono,
+    int? color,
+    int orden = 0,
+  }) async {
+    final id = nuevoId();
+    final ahora = _reloj();
+    await _db.cuentasDao.insertar(
+      CuentasCompanion.insert(
+        id: id,
+        creadoEn: ahora,
+        actualizadoEn: ahora,
+        libroId: libroId,
+        monedaId: monedaId,
+        nombre: nombre,
+        tipo: tipo,
+        saldoInicial: Value(saldoInicial),
+        incluirEnTotal: Value(incluirEnTotal),
+        icono: Value(icono),
+        color: Value(color),
+        orden: Value(orden),
+      ),
+    );
+    return id;
+  }
+
+  Future<void> editar(
+    String id, {
+    String? nombre,
+    TipoCuenta? tipo,
+    int? saldoInicial,
+    bool? incluirEnTotal,
+    Value<String?> icono = const Value.absent(),
+    Value<int?> color = const Value.absent(),
+    int? orden,
+  }) =>
+      _db.cuentasDao.actualizar(
+        id,
+        CuentasCompanion(
+          nombre: Value.absentIfNull(nombre),
+          tipo: Value.absentIfNull(tipo),
+          saldoInicial: Value.absentIfNull(saldoInicial),
+          incluirEnTotal: Value.absentIfNull(incluirEnTotal),
+          icono: icono,
+          color: color,
+          orden: Value.absentIfNull(orden),
+          actualizadoEn: Value(_reloj()),
+        ),
+      );
+
+  Future<void> archivar(String id, {bool archivada = true}) =>
+      _db.cuentasDao.actualizar(
+        id,
+        CuentasCompanion(
+          archivada: Value(archivada),
+          actualizadoEn: Value(_reloj()),
+        ),
+      );
+
+  /// Si la cuenta tiene movimientos se archiva; si no, borrado lógico.
+  Future<ResultadoBorrado> eliminar(String id) => _db.transaction(() async {
+        if (await _db.cuentasDao.tieneMovimientos(id)) {
+          await archivar(id);
+          return ResultadoBorrado.archivado;
+        }
+        final ahora = _reloj();
+        await _db.cuentasDao.actualizar(
+          id,
+          CuentasCompanion(
+            eliminadoEn: Value(ahora),
+            actualizadoEn: Value(ahora),
+          ),
+        );
+        return ResultadoBorrado.eliminado;
+      });
+
+  /// Saldos calculados de todas las cuentas del libro (archivadas incluidas).
+  Future<SaldosLibro> saldos(String libroId) async {
+    final cuentas =
+        await _db.cuentasDao.delLibro(libroId, incluirArchivadas: true);
+    final totales = await _db.movimientosDao.totales(libroId);
+    final calculados = calcularSaldos(
+      saldosIniciales: {for (final c in cuentas) c.id: c.saldoInicial},
+      movimientos: totales,
+    );
+    return SaldosLibro([
+      for (final c in cuentas) CuentaConSaldo(c, calculados[c.id]!),
+    ]);
+  }
+
+  /// Igual que [saldos], pero se recalcula cuando cambian cuentas o movimientos.
+  Stream<SaldosLibro> observarSaldos(String libroId) async* {
+    yield await saldos(libroId);
+    await for (final _ in _db.tableUpdates(
+      TableUpdateQuery.onAllTables([_db.cuentas, _db.movimientos]),
+    )) {
+      yield await saldos(libroId);
+    }
+  }
+
+  /// Verifica que la cuenta exista, esté vigente y pertenezca al libro.
+  Future<Cuenta> exigir(String id, String libroId) async {
+    final cuenta = await porId(id);
+    if (cuenta == null) {
+      throw const ReglaIncumplida(MotivoInvalido.referenciaNoEncontrada);
+    }
+    if (cuenta.libroId != libroId) {
+      throw const ReglaIncumplida(MotivoInvalido.otroLibro);
+    }
+    return cuenta;
+  }
+}

@@ -1,0 +1,30 @@
+import '../../core/utils/ids.dart';
+import '../../core/utils/reloj.dart';
+import '../local/app_database.dart';
+
+/// Claves conocidas de la tabla `ajustes`.
+abstract final class ClavesAjustes {
+  static const tema = 'tema';
+  static const libroActivo = 'libro_activo_id';
+  static const onboardingVisto = 'onboarding_visto';
+  static const modoAlmacenamiento = 'modo_almacenamiento';
+  static const tamanoFuente = 'tamano_fuente';
+}
+
+class AjustesRepository {
+  AjustesRepository(this._db, {Reloj reloj = relojSistema}) : _reloj = reloj;
+
+  final AppDatabase _db;
+  final Reloj _reloj;
+
+  Future<String?> leer(String clave) => _db.ajustesDao.leer(clave);
+
+  Stream<String?> observar(String clave) => _db.ajustesDao.observar(clave);
+
+  Future<void> guardar(String clave, String valor) => _db.ajustesDao.guardar(
+        id: nuevoId(),
+        clave: clave,
+        valor: valor,
+        ahora: _reloj(),
+      );
+}

@@ -1,0 +1,36 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'local/app_database.dart';
+import 'repositories/ajustes_repository.dart';
+import 'repositories/categorias_repository.dart';
+import 'repositories/cuentas_repository.dart';
+import 'repositories/libros_repository.dart';
+import 'repositories/movimientos_repository.dart';
+
+/// Base de datos única de la app. `main.dart` la sobrescribe con la instancia
+/// ya abierta; las pruebas, con una base en memoria.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return db;
+});
+
+final ajustesRepositoryProvider = Provider<AjustesRepository>(
+  (ref) => AjustesRepository(ref.watch(databaseProvider)),
+);
+
+final librosRepositoryProvider = Provider<LibrosRepository>(
+  (ref) => LibrosRepository(ref.watch(databaseProvider)),
+);
+
+final cuentasRepositoryProvider = Provider<CuentasRepository>(
+  (ref) => CuentasRepository(ref.watch(databaseProvider)),
+);
+
+final categoriasRepositoryProvider = Provider<CategoriasRepository>(
+  (ref) => CategoriasRepository(ref.watch(databaseProvider)),
+);
+
+final movimientosRepositoryProvider = Provider<MovimientosRepository>(
+  (ref) => MovimientosRepository(ref.watch(databaseProvider)),
+);
