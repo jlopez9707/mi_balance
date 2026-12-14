@@ -371,7 +371,7 @@ Archivos creados:
 - **Firma:** `build.gradle.kts` lee `android/key.properties` (ignorado por Git) → clave en `~/claves/mi_balance.jks`
   (alias `mi_balance`). Sin ese archivo, el release se firma con la clave de depuración y Gradle lo avisa.
   La contraseña la escribe solo el autor (decisión del autor). **Guardar copia de la clave y la contraseña fuera del Mac.**
-- R8 (`isMinifyEnabled`, `isShrinkResources`) y versión **1.0.0+1**. `flutter build apk --release --split-per-abi`:
+- R8 (`isMinifyEnabled`, `isShrinkResources`) y versión **1.0.0+1** (1.1.0+2 con la mejora de varias monedas). `flutter build apk --release --split-per-abi`:
   arm64 22,5 MB (antes 66 MB universal).
 - **Icono** adaptativo vectorial (billetera blanca sobre `#0F9D7A`, decisión del autor) + monocromo (Android 13+):
   `res/drawable/ic_launcher_foreground.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. Se borraron los PNG de Flutter.
