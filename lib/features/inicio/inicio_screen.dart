@@ -6,13 +6,15 @@ import '../../core/router/app_router.dart';
 import '../../core/settings/moneda_activa_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/dinero.dart';
+import '../../data/providers.dart';
 import '../../data/repositories/libros_repository.dart';
 import '../../l10n/app_localizations.dart';
-import '../cuentas/cuentas_providers.dart';
-import '../cuentas/cuentas_screen.dart';
 import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
-import '../../data/providers.dart';
+import '../cuentas/cuentas_providers.dart';
+import '../cuentas/cuentas_screen.dart';
+import '../moneda/monedas_providers.dart';
+import '../moneda/widgets_moneda.dart';
 import '../movimientos/filtros_ui.dart';
 import '../movimientos/movimientos_providers.dart';
 import '../respaldo/respaldo_acciones.dart';
@@ -29,11 +31,12 @@ class InicioScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final saldos = ref.watch(saldosProvider).value;
     final hayMovimientos = ref.watch(hayMovimientosProvider).value;
-    final formato = ref.watch(monedaActivaProvider).value?.formato;
+    final principal = ref.watch(monedaActivaProvider).value;
+    final monedas = ref.watch(monedasPorIdProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(t.appTitle)),
-      body: saldos == null || formato == null
+      body: saldos == null || principal == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
@@ -53,24 +56,17 @@ class InicioScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            formatearMonto(saldos.total, formato),
-                            key: const Key('saldo_total'),
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: theme.colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        SaldosPorMoneda(
+                          totales:
+                              saldos.totalesPorMoneda(primero: principal.id),
+                          color: theme.colorScheme.onPrimaryContainer,
                         ),
                       ],
                     ),
                   ),
                 ),
                 if (hayMovimientos == true) const _RecordatorioRespaldo(),
-                _ResumenMes(formato: formato),
+                const _ResumenMes(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
                   child: Row(
@@ -93,7 +89,7 @@ class InicioScreen extends ConsumerWidget {
                     in saldos.cuentas.where((c) => !c.cuenta.archivada))
                   FilaCuenta(
                     item: c,
-                    formato: formato,
+                    moneda: monedas[c.cuenta.monedaId] ?? principal,
                     onTap: () => verHistorial(
                       context,
                       ref,
@@ -121,20 +117,26 @@ class InicioScreen extends ConsumerWidget {
 
 /// Ingresos, gastos y ganancia neta del mes, con flechas para cambiar de mes.
 class _ResumenMes extends ConsumerWidget {
-  const _ResumenMes({required this.formato});
-
-  final FormatoMoneda formato;
+  const _ResumenMes();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final mes = ref.watch(mesResumenProvider);
     final resumen = ref.watch(resumenMesProvider).value;
+    final moneda = ref.watch(monedaResumenProvider);
+    if (moneda == null) return const SizedBox.shrink();
+    final formato = moneda.formato;
+    final variasMonedas = ref.watch(monedasEnUsoProvider).length > 1;
 
     void ver({Set<TipoMovimiento> tipos = const {}}) => verHistorial(
           context,
           ref,
-          FiltroMovimientos(periodo: mes, tipos: tipos),
+          FiltroMovimientos(
+            periodo: mes,
+            tipos: tipos,
+            monedaId: variasMonedas ? moneda.id : null,
+          ),
         );
 
     final ganancia = resumen?.gananciaNeta ?? 0;
@@ -149,6 +151,11 @@ class _ResumenMes extends ConsumerWidget {
               periodo: mes,
               onCambio: ref.read(mesResumenProvider.notifier).fijar,
               onTapEtiqueta: ver,
+            ),
+            SelectorMoneda(
+              key: const Key('selector_moneda_inicio'),
+              seleccionada: moneda,
+              onCambio: ref.read(monedaResumenElegidaProvider.notifier).fijar,
             ),
             Row(
               children: [

@@ -297,9 +297,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monedaPEN => 'Peruvian sol';
 
   @override
-  String get ajustesMoneda => 'Currency';
-
-  @override
   String get monedaGuardar => 'Save';
 
   @override
@@ -311,7 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monedaDecimalesFijos =>
-      'Decimals can\'t be changed after the initial setup.';
+      'Decimals can\'t be changed because accounts use this currency.';
 
   @override
   String get errorGuardar => 'Couldn\'t save. Please try again.';
@@ -630,6 +627,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filtroAjustes => 'Balance adjustments';
+
+  @override
+  String get filtroMoneda => 'Currency';
 
   @override
   String get filtroCuenta => 'Account';
@@ -955,4 +955,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movQuitarParte => 'Remove part';
+
+  @override
+  String get ajustesMonedas => 'Currencies';
+
+  @override
+  String get monedaNueva => 'New currency';
+
+  @override
+  String get monedaEditar => 'Edit currency';
+
+  @override
+  String get monedasAyuda =>
+      'Each account uses one currency. Balances in different currencies are shown separately and are not converted.';
+
+  @override
+  String get monedaPrincipal => 'Main';
+
+  @override
+  String monedaRepetida(String codigo) {
+    return 'A currency with code $codigo already exists.';
+  }
+
+  @override
+  String monedaAhoraPrincipal(String codigo) {
+    return '$codigo is now the main currency.';
+  }
+
+  @override
+  String get monedaEliminarTitulo => 'Delete currency?';
+
+  @override
+  String get monedaEliminarMensaje =>
+      'The currency will no longer appear in the list.';
+
+  @override
+  String get monedaEliminada => 'Currency deleted';
+
+  @override
+  String get monedaEnUsoNoEliminar =>
+      'It can\'t be deleted: it\'s the main currency or an account uses it.';
+
+  @override
+  String get monedaUsarPrincipal => 'Use as main';
+
+  @override
+  String get monedaPrincipalAyuda =>
+      'This is the main currency: used for new accounts and shown first. Changing its format doesn\'t convert your amounts.';
+
+  @override
+  String get monedaAgregar => 'Add currency';
+
+  @override
+  String get cuentaMoneda => 'Currency';
+
+  @override
+  String get cuentaMonedaAyuda =>
+      'Balances in different currencies are not added together.';
+
+  @override
+  String get errTransferenciaOtraMoneda =>
+      'You can only transfer between accounts in the same currency.';
+
+  @override
+  String movSinCuentaDestinoMoneda(String codigo) {
+    return 'There\'s no other account in $codigo. For now, transfers are only between accounts in the same currency.';
+  }
+
+  @override
+  String get cuentaMonedaConTransferencias =>
+      'The currency can\'t be changed because the account has transfers with other accounts.';
+
+  @override
+  String get cuentaCambioMonedaTitulo => 'Change currency?';
+
+  @override
+  String cuentaCambioMonedaAviso(String origen, String destino) {
+    return 'Only the account\'s currency changes: no exchange rate is applied. The balance and transactions keep the same numbers (100 $origen become 100 $destino).';
+  }
+
+  @override
+  String cuentaCambioMonedaRedondeo(String destino) {
+    return 'Since $destino uses fewer decimals, cents will be rounded.';
+  }
+
+  @override
+  String get cuentaCambiarMoneda => 'Change currency';
+
+  @override
+  String get errMontoMenorQueUnidad =>
+      'Not possible: some amount would become zero with the new currency\'s decimals.';
+
+  @override
+  String get cambiar => 'Change';
+
+  @override
+  String get monedaElegirPrincipal => 'Main currency';
 }

@@ -10,6 +10,7 @@ import '../../features/cuentas/cuenta_form_screen.dart';
 import '../../features/cuentas/cuentas_screen.dart';
 import '../../features/inicio/inicio_screen.dart';
 import '../../features/moneda/moneda_screen.dart';
+import '../../features/moneda/monedas_screen.dart';
 import '../../features/movimientos/movimiento_form_screen.dart';
 import '../../features/movimientos/movimientos_screen.dart';
 import '../../features/respaldo/respaldo_screen.dart';
@@ -33,7 +34,9 @@ abstract final class Rutas {
   static const movimientos = '/movimientos';
   static const reportes = '/reportes';
   static const ajustes = '/ajustes';
-  static const ajustesMoneda = '/ajustes/moneda';
+  static const monedas = '/ajustes/monedas';
+  static const monedaNueva = '/ajustes/monedas/nueva';
+  static String moneda(String id) => '/ajustes/monedas/$id';
   static const respaldo = '/ajustes/respaldo';
   static const cuentas = '/ajustes/cuentas';
   static const cuentaNueva = '/ajustes/cuentas/nueva';
@@ -146,8 +149,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const AjustesScreen(),
                 routes: [
                   GoRoute(
-                    path: 'moneda',
-                    builder: (context, state) => const MonedaScreen(),
+                    path: 'monedas',
+                    builder: (context, state) => const MonedasScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'nueva',
+                        builder: (context, state) => const MonedaScreen(),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => MonedaScreen(
+                          monedaId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'respaldo',

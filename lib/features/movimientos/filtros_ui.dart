@@ -14,6 +14,7 @@ import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
 import '../../l10n/app_localizations.dart';
 import '../cuentas/tipo_cuenta_ui.dart';
+import '../moneda/monedas_providers.dart';
 import 'movimientos_providers.dart';
 
 /// Abre la pestaña Movimientos con [filtro] (reemplaza búsqueda y filtros).
@@ -119,7 +120,7 @@ class BarraFiltros extends ConsumerWidget {
     final filtro = ref.watch(filtroMovimientosProvider);
     final notifier = ref.read(filtroMovimientosProvider.notifier);
     final catalogo = ref.watch(catalogoProvider);
-    final formato = ref.watch(monedaActivaProvider).value?.formato;
+    final monedas = ref.watch(monedasPorIdProvider);
     final totales = ref.watch(totalesFiltroProvider).value;
 
     final chips = <Widget>[
@@ -146,6 +147,13 @@ class BarraFiltros extends ConsumerWidget {
           onTap: onEditar,
           onQuitar: () =>
               notifier.fijar(filtro.copyWith(categoriaId: () => null)),
+        ),
+      if (filtro.monedaId != null)
+        _ChipFiltro(
+          texto: monedas[filtro.monedaId]?.codigo ?? '—',
+          icono: Icons.payments_outlined,
+          onTap: onEditar,
+          onQuitar: () => notifier.fijar(filtro.copyWith(monedaId: () => null)),
         ),
     ];
 
@@ -182,10 +190,10 @@ class BarraFiltros extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Wrap(spacing: 8, runSpacing: 4, children: chips),
               ),
-            if (totales != null && formato != null)
+            if (totales != null && monedas.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-                child: _LineaTotales(totales: totales, formato: formato),
+                child: _LineaTotales(totales: totales, monedas: monedas),
               ),
           ],
         ),
@@ -217,33 +225,51 @@ class _ChipFiltro extends StatelessWidget {
       );
 }
 
+/// Cantidad e ingresos/gastos de lo filtrado; con varias monedas, una línea
+/// por moneda (montos de monedas distintas no se suman).
 class _LineaTotales extends StatelessWidget {
-  const _LineaTotales({required this.totales, required this.formato});
+  const _LineaTotales({required this.totales, required this.monedas});
 
   final TotalesFiltro totales;
-  final FormatoMoneda formato;
+  final Map<String, Moneda> monedas;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final estilo = Theme.of(context).textTheme.bodyMedium;
-    return Wrap(
-      spacing: 16,
-      runSpacing: 2,
+    final porMoneda = totales.porMoneda.entries
+        .where((e) => e.value.ingresos != 0 || e.value.gastos != 0)
+        .toList();
+    final varias = porMoneda.length > 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(t.filtroCantidad(totales.cantidad), style: estilo),
-        if (totales.ingresos != 0)
-          Text(
-            '+${formatearMonto(totales.ingresos, formato)}',
-            key: const Key('total_ingresos_filtro'),
-            style: estilo?.copyWith(color: AppTheme.ingreso),
-          ),
-        if (totales.gastos != 0)
-          Text(
-            '−${formatearMonto(totales.gastos, formato)}',
-            key: const Key('total_gastos_filtro'),
-            style: estilo?.copyWith(color: AppTheme.gasto),
-          ),
+        for (final MapEntry(key: id, value: r) in porMoneda)
+          if (monedas[id] case final moneda?)
+            Wrap(
+              spacing: 16,
+              runSpacing: 2,
+              children: [
+                if (varias)
+                  Text(
+                    moneda.codigo,
+                    style: estilo?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                if (r.ingresos != 0)
+                  Text(
+                    '+${formatearMonto(r.ingresos, moneda.formato)}',
+                    key: Key('total_ingresos_filtro_${moneda.codigo}'),
+                    style: estilo?.copyWith(color: AppTheme.ingreso),
+                  ),
+                if (r.gastos != 0)
+                  Text(
+                    '−${formatearMonto(r.gastos, moneda.formato)}',
+                    key: Key('total_gastos_filtro_${moneda.codigo}'),
+                    style: estilo?.copyWith(color: AppTheme.gasto),
+                  ),
+              ],
+            ),
       ],
     );
   }
@@ -278,8 +304,25 @@ class _HojaFiltrosState extends ConsumerState<_HojaFiltros> {
   DateTime get _hoy =>
       DateTime.fromMillisecondsSinceEpoch(ref.read(relojProvider)());
 
-  void _elegirCuenta(String? id) =>
-      setState(() => _f = _f.copyWith(cuentaId: () => id));
+  /// Una cuenta de otra moneda cambia también la moneda del filtro.
+  void _elegirCuenta(String? id, Catalogo? catalogo) => setState(() {
+        final moneda = catalogo?.cuentas[id]?.monedaId;
+        _f = _f.copyWith(
+          cuentaId: () => id,
+          monedaId: _f.monedaId != null && moneda != null ? () => moneda : null,
+        );
+      });
+
+  /// Al elegir una moneda, una cuenta de otra moneda deja de estar elegida.
+  void _elegirMoneda(String? id, Catalogo? catalogo) => setState(() {
+        final cuenta = catalogo?.cuentas[_f.cuentaId];
+        _f = _f.copyWith(
+          monedaId: () => id,
+          cuentaId: id != null && cuenta != null && cuenta.monedaId != id
+              ? () => null
+              : null,
+        );
+      });
 
   Future<void> _elegirFechas() async {
     final hoy = _hoy;
@@ -320,7 +363,11 @@ class _HojaFiltrosState extends ConsumerState<_HojaFiltros> {
           child: Text(texto, style: theme.textTheme.titleSmall),
         );
 
-    final cuentas = catalogo?.cuentas.values.toList() ?? <Cuenta>[];
+    final enUso = ref.watch(monedasEnUsoProvider);
+    final cuentas = [
+      for (final c in catalogo?.cuentas.values ?? const <Cuenta>[])
+        if (_f.monedaId == null || c.monedaId == _f.monedaId) c,
+    ];
     final categorias = _categoriasOrdenadas(catalogo);
 
     return Column(
@@ -384,6 +431,28 @@ class _HojaFiltrosState extends ConsumerState<_HojaFiltros> {
                     ),
                 ],
               ),
+              if (enUso.length > 1) ...[
+                titulo(t.filtroMoneda),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: Text(t.filtroTodas),
+                      selected: _f.monedaId == null,
+                      onSelected: (_) => _elegirMoneda(null, catalogo),
+                    ),
+                    for (final m in enUso)
+                      ChoiceChip(
+                        label: Text(m.codigo),
+                        tooltip: m.nombre,
+                        selected: _f.monedaId == m.id,
+                        showCheckmark: false,
+                        onSelected: (_) => _elegirMoneda(m.id, catalogo),
+                      ),
+                  ],
+                ),
+              ],
               titulo(t.filtroCuenta),
               Wrap(
                 spacing: 8,
@@ -392,7 +461,7 @@ class _HojaFiltrosState extends ConsumerState<_HojaFiltros> {
                   ChoiceChip(
                     label: Text(t.filtroTodas),
                     selected: _f.cuentaId == null,
-                    onSelected: (_) => _elegirCuenta(null),
+                    onSelected: (_) => _elegirCuenta(null, catalogo),
                   ),
                   for (final c in cuentas)
                     ChoiceChip(
@@ -400,7 +469,7 @@ class _HojaFiltrosState extends ConsumerState<_HojaFiltros> {
                       label: Text(c.nombre),
                       selected: _f.cuentaId == c.id,
                       showCheckmark: false,
-                      onSelected: (_) => _elegirCuenta(c.id),
+                      onSelected: (_) => _elegirCuenta(c.id, catalogo),
                     ),
                 ],
               ),

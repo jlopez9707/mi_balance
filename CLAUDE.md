@@ -27,7 +27,7 @@
 | Alcance | Finanzas personales primero; modelo preparado para "Libro" de negocio |
 | Plataforma | Android (APK). Flutter deja abierta iOS/web |
 | Almacenamiento | **Configurable**, por defecto **solo local**. Modos: Solo local (MVP) · Local + respaldo (MVP) · Sincronización nube (fase 3) · Compartido (fase 4) |
-| Monedas | **MVP con una sola moneda**, elegida en el asistente inicial. Sin tasas en el MVP |
+| Monedas | Moneda **principal** elegida en el asistente; desde la mejora post-MVP, **cada cuenta tiene su moneda** (sin tasas: nunca se convierten ni se suman montos de monedas distintas) |
 | Multimoneda | Fase 2: monedas configurables, tipos de tasa (BCV, USDT, personalizada), histórico, copia de tasa por movimiento |
 | Edición de moneda (MVP) | Se puede editar símbolo, nombre y formato; **no se convierten montos** (implementado en etapa 1) |
 | Configuración inicial | **Asistente al inicio** (no monedas precargadas) |
@@ -152,7 +152,7 @@ lib/
 | Tabla | Campos |
 |---|---|
 | `libros` | nombre, tipo (`personal`\|`negocio`), moneda_principal_id, icono, color, orden, archivado |
-| `monedas` | codigo, nombre, simbolo, decimales, posicion_simbolo (antes\|después). **Un solo registro en el MVP** |
+| `monedas` | codigo, nombre, simbolo, decimales, posicion_simbolo (antes\|después). Una por cuenta (varias desde la mejora post-MVP) |
 | `cuentas` | libro_id, moneda_id, nombre, tipo, saldo_inicial, incluir_en_total, icono, color, orden, archivada |
 | `categorias` | libro_id, padre_id?, tipo (`ingreso`\|`gasto`), nombre, icono, color, orden, archivada |
 | `movimientos` | libro_id, tipo (`ingreso`\|`gasto`\|`transferencia`\|`ajuste`), fecha, cuenta_id, monto (>0), categoria_id?, cuenta_destino_id?, dividido, nota |
@@ -390,6 +390,44 @@ Archivos creados:
 - 138 pruebas en verde.
 
 **MVP terminado.** Siguiente: mejoras que pida el autor y luego la fase 2.
+
+### Mejoras post-MVP
+- **Desplegable de monedas** (14/12/2026, commit a3afade): las sugeridas en un `DropdownButtonFormField` (asistente y Ajustes).
+- **Varias monedas sin tasas** (14/12/2026; decisiones del autor):
+  - Cada cuenta elige su moneda (por defecto la principal). **Cambiarla no aplica tasas** (decisión del autor):
+    `CuentasRepository.cambiarMoneda` conserva los números (100 Bs. → 100 $); con movimientos, el formulario muestra
+    una advertencia y pide confirmación. Si los decimales difieren, saldo inicial, movimientos y partes se reescalan
+    (`domain/cambio_moneda.dart`, redondeo mitad alejándose de cero; las partes siguen sumando el total).
+    **Bloqueado si la cuenta tiene transferencias** (`monedaConTransferencias`) o si algún monto quedaría en 0
+    (`montoMenorQueUnidad`). Sin movimientos, el saldo escrito pasa a ser el saldo inicial (sin ajuste).
+  - **Transferencias solo entre cuentas de la misma moneda** (`transferenciaOtraMoneda`); el formulario solo ofrece
+    destinos de esa moneda. Sin `monto_destino` ni cambio de esquema (sigue en 1; el respaldo no cambia).
+  - Inicio y Ajustes → Cuentas: saldo total **por moneda** (`SaldosLibro.totalesPorMoneda`, principal primero).
+  - Resumen del mes: chips `SelectorMoneda`; Reportes: Mes/Año en la mitad izquierda y los chips de moneda en la
+    otra mitad, o debajo si no caben (decisión del autor; `_FilaTipoYMoneda` con `Wrap`). Solo con más de una moneda;
+    `monedaResumenProvider`/`monedaReportesProvider`, independientes). Historial: totales por moneda
+    (`TotalesFiltro.porMoneda`) y filtro `FiltroMovimientos.monedaId` (también al abrirlo desde resumen/reportes).
+  - Cada movimiento se muestra y se escribe en la moneda de su cuenta (`Catalogo.monedaDe`).
+  - **Ajustes → Monedas** (`/ajustes/monedas`, `/nueva`, `/:id`): agregar, editar, "Usar como principal" y eliminar
+    (solo si ninguna cuenta la usa y no es la principal). Decimales editables mientras ninguna cuenta la use.
+    Código repetido rechazado. Desde el formulario de cuenta, "Agregar moneda" la crea y la elige.
+  - `monedaActivaProvider` = moneda principal (sigue al libro). `monedasEnUsoProvider`: monedas con cuentas.
+  - **Moneda principal a la vista**: tarjeta "Principal · Cambiar" en Ajustes → Monedas (diálogo) y botón
+    "Usar como principal" en cada moneda. `monedaActivaProvider` depende de `libroActivoProvider` (no usar
+    `asyncExpand` con consultas observadas: espera a que la primera termine y nunca cambia).
+  - Inicio: la principal **destacada** (grande) y las demás debajo, más pequeñas, tras un divisor.
+  - Cada cuenta (Inicio y Ajustes → Cuentas) muestra su código de moneda: "Efectivo · VES" (`FilaCuenta.moneda`).
+  - Con varias monedas, cada fila del historial muestra el código bajo el monto, y el formulario junto al monto.
+  - Resumen de Inicio y Reportes empiezan en la moneda principal. **El historial empieza sin filtros**
+    (decisión del autor: se probó filtrarlo por la principal y se descartó); el filtro de moneda se elige a mano
+    o llega desde el resumen/reportes.
+  - **Al salir de una pestaña se reinician sus elecciones** (decisión del autor; `HomeShell.didUpdateWidget`):
+    Inicio (mes y moneda del resumen), Movimientos (filtros y búsqueda) y Reportes (período, tipo y moneda).
+  - Gráfico de ingresos vs. gastos: eje Y con paso redondo (`pasoEje`: 1/2/2,5/5 × 10ⁿ, ~4 líneas), tope en un
+    múltiplo del paso y etiquetas cortas (`etiquetaEje`: "800", "1,5k", "2,5M"), con ancho medido según la letra.
+  - 168 pruebas en verde (`test/data/multimoneda_test.dart`, `test/features/multimoneda_ui_test.dart`,
+    `test/domain/cambio_moneda_test.dart`).
+  - Fase 2 (tasas) podrá añadir transferencias entre monedas (`monto_destino`) y totales convertidos.
 
 ---
 

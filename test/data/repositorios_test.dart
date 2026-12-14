@@ -22,7 +22,7 @@ void main() {
       final s = await e.cuentas.saldos(e.libroId);
       expect(s.saldoDe(e.efectivo), 10000);
       expect(s.saldoDe(e.banco), 0);
-      expect(s.total, 10000);
+      expect(s.totalDe(e.monedaId), 10000);
     });
 
     test('ingresos, gastos y transferencias', () async {
@@ -35,7 +35,7 @@ void main() {
       final s = await e.cuentas.saldos(e.libroId);
       expect(s.saldoDe(e.efectivo), 10000 - 2500 - 1500 + 20000);
       expect(s.saldoDe(e.banco), 50000 - 20000);
-      expect(s.total, 10000 + 50000 - 2500 - 1500);
+      expect(s.totalDe(e.monedaId), 10000 + 50000 - 2500 - 1500);
     });
 
     test('las cuentas fuera del total no suman al total', () async {
@@ -43,7 +43,7 @@ void main() {
       await e.movimientos.crear(e.ingreso(3000));
       final s = await e.cuentas.saldos(e.libroId);
       expect(s.saldoDe(e.efectivo), 10000);
-      expect(s.total, 3000);
+      expect(s.totalDe(e.monedaId), 3000);
     });
 
     test('un ajuste negativo corrige el saldo', () async {
@@ -63,7 +63,7 @@ void main() {
     test('observarSaldos emite de nuevo al registrar un movimiento', () async {
       final emisiones = e.cuentas
           .observarSaldos(e.libroId)
-          .map((s) => s.total)
+          .map((s) => s.totalDe(e.monedaId))
           .take(2)
           .toList();
       await Future<void>.delayed(Duration.zero);

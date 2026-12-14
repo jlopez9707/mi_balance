@@ -4,10 +4,13 @@ import '../../core/utils/dinero.dart';
 import '../../core/utils/ids.dart';
 import '../../core/utils/reloj.dart';
 import '../../domain/enums.dart';
+import '../../domain/reglas.dart';
 import '../local/app_database.dart';
 import 'ajustes_repository.dart';
 
-/// Libros (personal / negocio) y su moneda. En el MVP hay una sola moneda.
+/// Libros (personal / negocio) y monedas. Cada cuenta tiene su moneda; la
+/// principal del libro es la de las cuentas nuevas. Los montos nunca se
+/// convierten entre monedas (aún no hay tasas).
 class LibrosRepository {
   LibrosRepository(this._db, {Reloj reloj = relojSistema}) : _reloj = reloj;
 
@@ -68,6 +71,40 @@ class LibrosRepository {
       );
 
   Future<Moneda?> moneda(String id) => _db.librosDao.monedaPorId(id);
+
+  Stream<List<Moneda>> observarMonedas() => _db.librosDao.observarMonedas();
+
+  /// ¿La usa alguna cuenta o es la principal de algún libro?
+  Future<bool> monedaEnUso(String id) => _db.librosDao.monedaEnUso(id);
+
+  /// Borrado lógico; [MotivoInvalido.monedaEnUso] si alguna cuenta la usa o
+  /// es la principal.
+  Future<void> eliminarMoneda(String id) => _db.transaction(() async {
+        if (await monedaEnUso(id)) {
+          throw const ReglaIncumplida(MotivoInvalido.monedaEnUso);
+        }
+        final ahora = _reloj();
+        await _db.librosDao.actualizarMoneda(
+          id,
+          MonedasCompanion(
+            eliminadoEn: Value(ahora),
+            actualizadoEn: Value(ahora),
+          ),
+        );
+      });
+
+  /// Cambia la moneda principal del libro (la de las cuentas nuevas y la que
+  /// se muestra primero). No convierte montos.
+  Future<void> fijarMonedaPrincipal(String libroId, String monedaId) =>
+      _db.librosDao.actualizarLibro(
+        libroId,
+        LibrosCompanion(
+          monedaPrincipalId: Value(monedaId),
+          actualizadoEn: Value(_reloj()),
+        ),
+      );
+
+  Stream<Libro?> observarLibro(String id) => _db.librosDao.observarLibro(id);
 
   Stream<Moneda?> observarMoneda(String id) => _db.librosDao.observarMoneda(id);
 

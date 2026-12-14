@@ -17,6 +17,19 @@ enum MotivoInvalido {
   otroLibro,
   subcategoriaDeSubcategoria,
   montoDemasiadoGrande,
+
+  /// Transferencia entre cuentas de monedas distintas (aún sin tasas).
+  transferenciaOtraMoneda,
+
+  /// Cambiar la moneda de una cuenta con transferencias: quedarían entre
+  /// cuentas de monedas distintas.
+  monedaConTransferencias,
+
+  /// Al cambiar a una moneda con menos decimales, algún monto quedaría en 0.
+  montoMenorQueUnidad,
+
+  /// Eliminar una moneda que usan cuentas o que es la principal.
+  monedaEnUso,
 }
 
 /// Monto máximo de un movimiento, parte o saldo inicial, en unidad mínima

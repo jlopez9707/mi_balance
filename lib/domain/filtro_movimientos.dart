@@ -1,4 +1,5 @@
 import 'enums.dart';
+import 'saldos.dart';
 
 enum TipoPeriodo { mes, anio, rango }
 
@@ -63,6 +64,7 @@ class FiltroMovimientos {
     this.tipos = const {},
     this.cuentaId,
     this.categoriaId,
+    this.monedaId,
     this.texto = '',
   });
 
@@ -80,6 +82,9 @@ class FiltroMovimientos {
   /// Incluye sus subcategorías y las partes de movimientos divididos.
   final String? categoriaId;
 
+  /// Movimientos de cuentas en esta moneda.
+  final String? monedaId;
+
   /// Busca en la nota y en el nombre de la categoría.
   final String texto;
 
@@ -90,7 +95,8 @@ class FiltroMovimientos {
       (periodo != null ? 1 : 0) +
       (tipos.isNotEmpty ? 1 : 0) +
       (cuentaId != null ? 1 : 0) +
-      (categoriaId != null ? 1 : 0);
+      (categoriaId != null ? 1 : 0) +
+      (monedaId != null ? 1 : 0);
 
   bool get activo => cantidad > 0 || textoLimpio.isNotEmpty;
 
@@ -101,6 +107,7 @@ class FiltroMovimientos {
     Set<TipoMovimiento>? tipos,
     String? Function()? cuentaId,
     String? Function()? categoriaId,
+    String? Function()? monedaId,
     String? texto,
   }) =>
       FiltroMovimientos(
@@ -108,6 +115,7 @@ class FiltroMovimientos {
         tipos: tipos ?? this.tipos,
         cuentaId: cuentaId != null ? cuentaId() : this.cuentaId,
         categoriaId: categoriaId != null ? categoriaId() : this.categoriaId,
+        monedaId: monedaId != null ? monedaId() : this.monedaId,
         texto: texto ?? this.texto,
       );
 
@@ -119,6 +127,7 @@ class FiltroMovimientos {
       other.tipos.containsAll(tipos) &&
       other.cuentaId == cuentaId &&
       other.categoriaId == categoriaId &&
+      other.monedaId == monedaId &&
       other.texto == texto;
 
   @override
@@ -127,23 +136,18 @@ class FiltroMovimientos {
         Object.hashAllUnordered(tipos),
         cuentaId,
         categoriaId,
+        monedaId,
         texto,
       );
 }
 
-/// Totales de los movimientos que cumplen un filtro.
+/// Totales de los movimientos que cumplen un filtro. Ingresos y gastos van
+/// por moneda (id → totales): montos de monedas distintas no se suman.
 class TotalesFiltro {
-  const TotalesFiltro({
-    required this.cantidad,
-    required this.ingresos,
-    required this.gastos,
-  });
+  const TotalesFiltro({required this.cantidad, required this.porMoneda});
 
-  static const vacio = TotalesFiltro(cantidad: 0, ingresos: 0, gastos: 0);
+  static const vacio = TotalesFiltro(cantidad: 0, porMoneda: {});
 
   final int cantidad;
-  final int ingresos;
-  final int gastos;
-
-  int get neto => ingresos - gastos;
+  final Map<String, ResumenPeriodo> porMoneda;
 }

@@ -80,15 +80,20 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
       'ORDER BY m.fecha DESC, m.id DESC'
       '${limite != null ? ' LIMIT $limite' : ''}',
       variables: vars,
-      readsFrom: {movimientos, movimientoPartes, attachedDatabase.categorias},
+      readsFrom: {
+        movimientos,
+        movimientoPartes,
+        attachedDatabase.categorias,
+        attachedDatabase.cuentas,
+      },
     ).watch().map(
           (filas) => [for (final f in filas) movimientos.map(f.data)],
         );
   }
 
-  /// Cantidad, ingresos y gastos de los movimientos que cumplen [filtro].
-  /// Con categoría, de un movimiento dividido solo cuentan sus partes de esa
-  /// categoría (o de sus subcategorías).
+  /// Cantidad, ingresos y gastos (por moneda) de los movimientos que cumplen
+  /// [filtro]. Con categoría, de un movimiento dividido solo cuentan sus
+  /// partes de esa categoría (o de sus subcategorías).
   Stream<TotalesFiltro> observarTotales(
     String libroId,
     FiltroMovimientos filtro,
@@ -102,8 +107,10 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
             'AND p.eliminado_en IS NULL AND p.categoria_id IN $_categoriaYHijas'
             ') ELSE m.monto END';
     return customSelect(
-      'SELECT m.tipo AS tipo, COUNT(*) AS cantidad, SUM($monto) AS total '
-      'FROM movimientos m WHERE $where GROUP BY m.tipo',
+      'SELECT m.tipo AS tipo, c.moneda_id AS moneda, COUNT(*) AS cantidad, '
+      'SUM($monto) AS total '
+      'FROM movimientos m JOIN cuentas c ON c.id = m.cuenta_id '
+      'WHERE $where GROUP BY m.tipo, c.moneda_id',
       variables: [
         if (categoria != null) ...[
           Variable.withString(categoria),
@@ -111,26 +118,36 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
         ],
         ...vars,
       ],
-      readsFrom: {movimientos, movimientoPartes, attachedDatabase.categorias},
+      readsFrom: {
+        movimientos,
+        movimientoPartes,
+        attachedDatabase.categorias,
+        attachedDatabase.cuentas,
+      },
     ).watch().map((filas) {
-      var cantidad = 0, ingresos = 0, gastos = 0;
+      var cantidad = 0;
+      final porMoneda = <String, ResumenPeriodo>{};
       for (final f in filas) {
         cantidad += f.read<int>('cantidad');
         final total = f.read<int?>('total') ?? 0;
+        final moneda = f.read<String>('moneda');
+        final previo = porMoneda[moneda] ?? ResumenPeriodo.vacio;
         switch (TipoMovimiento.values.byName(f.read<String>('tipo'))) {
           case TipoMovimiento.ingreso:
-            ingresos += total;
+            porMoneda[moneda] = ResumenPeriodo(
+              ingresos: previo.ingresos + total,
+              gastos: previo.gastos,
+            );
           case TipoMovimiento.gasto:
-            gastos += total;
+            porMoneda[moneda] = ResumenPeriodo(
+              ingresos: previo.ingresos,
+              gastos: previo.gastos + total,
+            );
           case TipoMovimiento.transferencia || TipoMovimiento.ajuste:
-            break;
+            porMoneda.putIfAbsent(moneda, () => previo);
         }
       }
-      return TotalesFiltro(
-        cantidad: cantidad,
-        ingresos: ingresos,
-        gastos: gastos,
-      );
+      return TotalesFiltro(cantidad: cantidad, porMoneda: porMoneda);
     });
   }
 
@@ -142,14 +159,17 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
     required TipoMovimiento tipo,
     required int desde,
     required int hasta,
+    String? monedaId,
   }) {
-    const filtroMov = 'm.libro_id = ? AND m.eliminado_en IS NULL '
-        'AND m.tipo = ? AND m.fecha >= ? AND m.fecha < ?';
+    final filtroMov = 'm.libro_id = ? AND m.eliminado_en IS NULL '
+        'AND m.tipo = ? AND m.fecha >= ? AND m.fecha < ?'
+        '${monedaId != null ? ' AND $_deMoneda' : ''}';
     final vars = [
       Variable.withString(libroId),
       Variable.withString(tipo.name),
       Variable.withInt(desde),
       Variable.withInt(hasta),
+      if (monedaId != null) Variable.withString(monedaId),
     ];
     return customSelect(
       'SELECT COALESCE(c.padre_id, c.id) AS categoria, SUM(x.monto) AS total '
@@ -163,7 +183,12 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
       ') x JOIN categorias c ON c.id = x.categoria_id '
       'GROUP BY COALESCE(c.padre_id, c.id) ORDER BY total DESC',
       variables: [...vars, ...vars],
-      readsFrom: {movimientos, movimientoPartes, attachedDatabase.categorias},
+      readsFrom: {
+        movimientos,
+        movimientoPartes,
+        attachedDatabase.categorias,
+        attachedDatabase.cuentas,
+      },
     ).watch().map(
           (filas) => [
             for (final f in filas)
@@ -181,7 +206,9 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
     String libroId, {
     required int desde,
     required int hasta,
+    String? monedaId,
   }) {
+    final cuentas = attachedDatabase.cuentas;
     final q = selectOnly(movimientos)
       ..addColumns([movimientos.fecha, movimientos.tipo, movimientos.monto])
       ..where(
@@ -192,7 +219,14 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
               TipoMovimiento.gasto.name,
             ]) &
             movimientos.fecha.isBiggerOrEqualValue(desde) &
-            movimientos.fecha.isSmallerThanValue(hasta),
+            movimientos.fecha.isSmallerThanValue(hasta) &
+            (monedaId == null
+                ? const Constant(true)
+                : movimientos.cuentaId.isInQuery(
+                    selectOnly(cuentas)
+                      ..addColumns([cuentas.id])
+                      ..where(cuentas.monedaId.equals(monedaId)),
+                  )),
       );
     return q.watch().map(
           (filas) => [
@@ -207,6 +241,11 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
           ],
         );
   }
+
+  /// Movimiento de una cuenta en la moneda dada (una variable). Las
+  /// transferencias son siempre entre cuentas de la misma moneda.
+  static const _deMoneda =
+      'm.cuenta_id IN (SELECT id FROM cuentas WHERE moneda_id = ?)';
 
   /// Ids de una categoría y sus subcategorías (dos variables: el mismo id).
   static const _categoriaYHijas =
@@ -247,6 +286,10 @@ class MovimientosDao extends DatabaseAccessor<AppDatabase>
       vars.addAll([
         for (var i = 0; i < 4; i++) Variable.withString(f.categoriaId!),
       ]);
+    }
+    if (f.monedaId != null) {
+      partes.add(_deMoneda);
+      vars.add(Variable.withString(f.monedaId!));
     }
     final texto = f.textoLimpio;
     if (texto.isNotEmpty) {

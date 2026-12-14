@@ -5,6 +5,7 @@ import '../../data/providers.dart';
 import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
 import '../../domain/reportes.dart';
+import '../moneda/monedas_providers.dart';
 
 /// Período de los reportes: un mes o un año (empieza en el mes actual).
 final periodoReportesProvider =
@@ -54,6 +55,7 @@ final porCategoriaProvider = StreamProvider<List<TotalCategoria>>(
         ref.watch(libroActivoIdProvider),
         tipo: ref.watch(tipoReporteProvider),
         periodo: ref.watch(periodoReportesProvider),
+        monedaId: ref.watch(monedaReportesProvider.select((m) => m?.id)),
       ),
 );
 
@@ -61,5 +63,6 @@ final porMesProvider = StreamProvider<List<TotalesMes>>(
   (ref) => ref.watch(movimientosRepositoryProvider).observarPorMes(
         ref.watch(libroActivoIdProvider),
         mesesDelGrafico(ref.watch(periodoReportesProvider)),
+        monedaId: ref.watch(monedaReportesProvider.select((m) => m?.id)),
       ),
 );

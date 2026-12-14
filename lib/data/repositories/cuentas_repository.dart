@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/utils/ids.dart';
 import '../../core/utils/reloj.dart';
+import '../../domain/cambio_moneda.dart';
 import '../../domain/enums.dart';
 import '../../domain/reglas.dart';
 import '../../domain/saldos.dart';
@@ -20,9 +21,28 @@ class SaldosLibro {
 
   final List<CuentaConSaldo> cuentas;
 
-  /// Saldo total: suma de las cuentas marcadas "incluir en total".
-  int get total => cuentas
-      .where((c) => c.cuenta.incluirEnTotal)
+  /// Saldo total por moneda (id → saldo): suma de las cuentas marcadas
+  /// "incluir en total"; monedas distintas no se suman. En el orden de las
+  /// cuentas, con la moneda [primero] (p. ej. la principal) delante si alguna
+  /// cuenta la usa.
+  Map<String, int> totalesPorMoneda({String? primero}) {
+    final usadas = {for (final c in cuentas) c.cuenta.monedaId};
+    final totales = <String, int>{
+      if (primero != null && usadas.contains(primero)) primero: 0,
+    };
+    for (final c in cuentas.where((c) => c.cuenta.incluirEnTotal)) {
+      totales.update(
+        c.cuenta.monedaId,
+        (t) => t + c.saldo,
+        ifAbsent: () => c.saldo,
+      );
+    }
+    return totales;
+  }
+
+  /// Saldo total de las cuentas en [monedaId] marcadas "incluir en total".
+  int totalDe(String monedaId) => cuentas
+      .where((c) => c.cuenta.incluirEnTotal && c.cuenta.monedaId == monedaId)
       .fold(0, (suma, c) => suma + c.saldo);
 
   int saldoDe(String cuentaId) =>
@@ -105,6 +125,89 @@ class CuentasRepository {
       ),
     );
   }
+
+  /// Cambia la moneda de la cuenta **sin aplicar tasas**: los números se
+  /// conservan (100 Bs. → 100 $). Si las monedas tienen distintos
+  /// decimales, el saldo inicial, los movimientos y sus partes se reescalan
+  /// (ver `domain/cambio_moneda.dart`).
+  ///
+  /// [MotivoInvalido.monedaConTransferencias] si la cuenta tiene
+  /// transferencias (quedarían entre monedas distintas);
+  /// [MotivoInvalido.montoMenorQueUnidad] si algún monto quedaría en 0.
+  Future<void> cambiarMoneda(String id, String monedaId) =>
+      _db.transaction(() async {
+        final cuenta = await porId(id);
+        final destino = await _db.librosDao.monedaPorId(monedaId);
+        if (cuenta == null || destino == null) {
+          throw const ReglaIncumplida(MotivoInvalido.referenciaNoEncontrada);
+        }
+        if (cuenta.monedaId == monedaId) return;
+        if (await _db.cuentasDao.tieneTransferencias(id)) {
+          throw const ReglaIncumplida(MotivoInvalido.monedaConTransferencias);
+        }
+        final origen = await _db.librosDao.monedaPorId(cuenta.monedaId);
+        final de = origen?.decimales ?? destino.decimales;
+        final a = destino.decimales;
+        final ahora = _reloj();
+
+        var saldoInicial = cuenta.saldoInicial;
+        if (de != a) {
+          saldoInicial = reescalarMonto(cuenta.saldoInicial, de, a);
+          validarMontoReescalado(cuenta.saldoInicial, saldoInicial);
+          final movimientos = await (_db.select(_db.movimientos)
+                ..where((m) => m.cuentaId.equals(id) & m.eliminadoEn.isNull()))
+              .get();
+          for (final m in movimientos) {
+            final monto = reescalarMonto(m.monto, de, a);
+            validarMontoReescalado(m.monto, monto);
+            await (_db.update(_db.movimientos)..where((x) => x.id.equals(m.id)))
+                .write(
+              MovimientosCompanion(
+                monto: Value(monto),
+                actualizadoEn: Value(ahora),
+              ),
+            );
+            if (!m.dividido) continue;
+            final partes = await _db.movimientosDao.partesDe(m.id);
+            final nuevas = reescalarPartes(
+              [for (final p in partes) p.monto],
+              monto,
+              de,
+              a,
+            );
+            for (final (i, p) in partes.indexed) {
+              validarMontoReescalado(p.monto, nuevas[i]);
+              if (nuevas[i] <= 0) {
+                throw const ReglaIncumplida(MotivoInvalido.montoMenorQueUnidad);
+              }
+              await (_db.update(_db.movimientoPartes)
+                    ..where((x) => x.id.equals(p.id)))
+                  .write(
+                MovimientoPartesCompanion(
+                  monto: Value(nuevas[i]),
+                  actualizadoEn: Value(ahora),
+                ),
+              );
+            }
+          }
+        }
+        await _db.cuentasDao.actualizar(
+          id,
+          CuentasCompanion(
+            monedaId: Value(monedaId),
+            saldoInicial: Value(saldoInicial),
+            actualizadoEn: Value(ahora),
+          ),
+        );
+      });
+
+  /// ¿La cuenta tiene movimientos? (para avisar al cambiar su moneda)
+  Future<bool> tieneMovimientos(String id) =>
+      _db.cuentasDao.tieneMovimientos(id);
+
+  /// ¿La cuenta tiene transferencias? (entonces su moneda no se cambia)
+  Future<bool> tieneTransferencias(String id) =>
+      _db.cuentasDao.tieneTransferencias(id);
 
   Future<void> archivar(String id, {bool archivada = true}) =>
       _db.cuentasDao.actualizar(

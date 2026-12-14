@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/dinero.dart';
 import '../../core/widgets/icono_circular.dart';
 import '../../data/local/app_database.dart';
+import '../../data/repositories/libros_repository.dart';
 import '../../domain/enums.dart';
 import '../../l10n/app_localizations.dart';
 import 'movimientos_providers.dart';
@@ -71,6 +72,8 @@ class FilaMovimiento extends StatelessWidget {
 
   final Movimiento movimiento;
   final Catalogo catalogo;
+
+  /// Si la moneda de la cuenta no está en el catálogo (no debería pasar).
   final FormatoMoneda formato;
 
   @override
@@ -112,6 +115,12 @@ class FilaMovimiento extends StatelessWidget {
       _ => ('', null),
     };
 
+    final moneda = catalogo.monedaDe(m.cuentaId);
+    final formatoMonto = moneda?.formato ?? formato;
+    final monto = Text(
+      '$signo${formatearMonto(m.monto.abs(), formatoMonto)}',
+      style: theme.textTheme.titleMedium?.copyWith(color: colorMonto),
+    );
     return ListTile(
       leading: IconoCircular(icono: icono, color: color),
       title: Text(titulo, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -120,10 +129,23 @@ class FilaMovimiento extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: Text(
-        '$signo${formatearMonto(m.monto.abs(), formato)}',
-        style: theme.textTheme.titleMedium?.copyWith(color: colorMonto),
-      ),
+      // Con varias monedas, el código debajo del monto ("$" puede ser USD o
+      // CUP).
+      trailing: catalogo.variasMonedas && moneda != null
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                monto,
+                Text(
+                  moneda.codigo,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            )
+          : monto,
       onTap: () => context.push(Rutas.movimiento(m.id)),
     );
   }

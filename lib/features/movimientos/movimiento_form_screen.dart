@@ -24,6 +24,7 @@ import '../../l10n/app_localizations.dart';
 import '../categorias/categorias_providers.dart';
 import '../cuentas/cuentas_providers.dart';
 import '../cuentas/tipo_cuenta_ui.dart';
+import '../moneda/monedas_providers.dart';
 import 'fila_movimiento.dart';
 import 'mensajes.dart';
 import 'teclado_calculadora.dart';
@@ -132,9 +133,17 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
     await ref.read(sesionProvider.notifier).terminarGuia();
   }
 
+  /// Moneda de la cuenta (de origen) elegida; sin cuenta, la principal.
+  Moneda? _monedaDe(String? cuentaId) {
+    final cuentas = ref.watch(saldosProvider).value?.cuentas ?? const [];
+    final cuenta = cuentas.where((c) => c.cuenta.id == cuentaId).firstOrNull;
+    return ref.watch(monedasPorIdProvider)[cuenta?.cuenta.monedaId] ??
+        ref.watch(monedaActivaProvider).value;
+  }
+
   Future<void> _cargar() async {
-    final moneda = (await ref.read(monedaActivaProvider.future))!;
     final saldos = await ref.read(saldosProvider.future);
+    await ref.read(monedasProvider.future);
     final activas = saldos.cuentas.where((c) => !c.cuenta.archivada);
 
     if (_esNuevo) {
@@ -163,7 +172,11 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
       return;
     }
     final partes = m.dividido ? await repo.partesDe(m.id) : <MovimientoParte>[];
-    if (!mounted) return;
+    final cuenta = saldos.cuentas.where((c) => c.cuenta.id == m.cuentaId);
+    final moneda = await ref
+        .read(librosRepositoryProvider)
+        .moneda(cuenta.first.cuenta.monedaId);
+    if (!mounted || moneda == null) return;
     final dec = moneda.decimales;
     setState(() {
       _movimiento = m;
@@ -332,7 +345,7 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final moneda = ref.watch(monedaActivaProvider).value;
+    final moneda = _monedaDe(_cuentaId);
 
     if (_cargando || moneda == null) {
       return Scaffold(
@@ -385,6 +398,10 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
             key: _claveMonto,
             expresion: _expresion,
             formato: formato,
+            // Con varias monedas, se aclara en cuál es el monto.
+            codigoMoneda: ref.watch(monedasEnUsoProvider).length > 1
+                ? moneda.codigo
+                : null,
             tipo: _tipo,
             onTap: () {
               FocusScope.of(context).unfocus();
@@ -488,6 +505,12 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
   List<Widget> _seccionCuentas(AppLocalizations t) {
     final saldos = ref.watch(saldosProvider).value;
     if (saldos == null) return const [];
+    final monedas = ref.watch(monedasPorIdProvider);
+    // Con varias monedas, cada cuenta muestra la suya.
+    final variasMonedas = ref.watch(monedasEnUsoProvider).length > 1;
+    String etiqueta(Cuenta c) => variasMonedas
+        ? '${c.nombre} · ${monedas[c.monedaId]?.codigo ?? ''}'
+        : c.nombre;
     // Activas, más las archivadas que ya use este movimiento.
     final cuentas = [
       for (final c in saldos.cuentas)
@@ -501,18 +524,23 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
       String? seleccionada,
       ValueChanged<String> onSelected, {
       String? excluir,
+      String? soloMoneda,
     }) =>
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              for (final c in cuentas.where((c) => c.id != excluir))
+              for (final c in cuentas.where(
+                (c) =>
+                    c.id != excluir &&
+                    (soloMoneda == null || c.monedaId == soloMoneda),
+              ))
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
                     avatar: Icon(c.tipo.icono, size: 18),
-                    label: Text(c.nombre),
+                    label: Text(etiqueta(c)),
                     selected: c.id == seleccionada,
                     showCheckmark: false,
                     onSelected: (_) => onSelected(c.id),
@@ -531,13 +559,23 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
         ),
       ];
     }
+    // Por ahora solo se transfiere entre cuentas de la misma moneda.
+    final origen = cuentas.where((c) => c.id == _cuentaId).firstOrNull;
+    final destinos = cuentas.where(
+      (c) => c.id != _cuentaId && c.monedaId == origen?.monedaId,
+    );
     return [
       _Titulo(t.movDesde),
       chips(
         _cuentaId,
         (id) => setState(() {
           _cuentaId = id;
-          if (_cuentaDestinoId == id) _cuentaDestinoId = null;
+          final moneda = cuentas.firstWhere((c) => c.id == id).monedaId;
+          final destino =
+              cuentas.where((c) => c.id == _cuentaDestinoId).firstOrNull;
+          if (_cuentaDestinoId == id || destino?.monedaId != moneda) {
+            _cuentaDestinoId = null;
+          }
         }),
       ),
       _Titulo(t.movHacia),
@@ -546,11 +584,21 @@ class _MovimientoFormScreenState extends ConsumerState<MovimientoFormScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(t.movSinCuentaDestino),
         )
+      else if (destinos.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            t.movSinCuentaDestinoMoneda(
+              monedas[origen?.monedaId]?.codigo ?? '',
+            ),
+          ),
+        )
       else
         chips(
           _cuentaDestinoId,
           (id) => setState(() => _cuentaDestinoId = id),
           excluir: _cuentaId,
+          soloMoneda: origen?.monedaId,
         ),
       const SizedBox(height: 8),
     ];
@@ -577,10 +625,12 @@ class _Pantalla extends StatelessWidget {
     required this.formato,
     required this.tipo,
     required this.onTap,
+    this.codigoMoneda,
   });
 
   final String expresion;
   final FormatoMoneda formato;
+  final String? codigoMoneda;
   final TipoMovimiento tipo;
   final VoidCallback onTap;
 
@@ -615,13 +665,29 @@ class _Pantalla extends StatelessWidget {
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                formatearMonto(resultado, formato),
-                key: const Key('monto'),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    formatearMonto(resultado, formato),
+                    key: const Key('monto'),
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (codigoMoneda != null) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      codigoMoneda!,
+                      key: const Key('monto_moneda'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],

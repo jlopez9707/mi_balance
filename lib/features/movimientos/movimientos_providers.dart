@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/settings/libro_activo.dart';
+import '../../core/settings/moneda_activa_provider.dart';
 import '../../data/local/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/enums.dart';
@@ -8,6 +9,7 @@ import '../../domain/filtro_movimientos.dart';
 import '../../domain/saldos.dart';
 import '../categorias/categorias_providers.dart';
 import '../cuentas/cuentas_providers.dart';
+import '../moneda/monedas_providers.dart';
 
 /// Cuántos movimientos se cargan por página en el historial.
 const movimientosPorPagina = 30;
@@ -18,6 +20,7 @@ final filtroMovimientosProvider =
   FiltroMovimientosNotifier.new,
 );
 
+/// Empieza sin filtros; vuelve a eso al limpiar y al salir de la pestaña.
 class FiltroMovimientosNotifier extends Notifier<FiltroMovimientos> {
   @override
   FiltroMovimientos build() => FiltroMovimientos.vacio;
@@ -96,13 +99,15 @@ class MesResumenNotifier extends Notifier<Periodo> {
   void fijar(Periodo mes) => state = mes;
 }
 
-/// Ingresos, gastos y ganancia neta del mes elegido en Inicio.
+/// Ingresos, gastos y ganancia neta del mes elegido en Inicio, en la
+/// moneda elegida (monedas distintas no se suman).
 final resumenMesProvider = StreamProvider<ResumenPeriodo>((ref) {
   final mes = ref.watch(mesResumenProvider);
   return ref.watch(movimientosRepositoryProvider).observarResumen(
         ref.watch(libroActivoIdProvider),
         desde: mes.desde,
         hasta: mes.hasta,
+        monedaId: ref.watch(monedaResumenProvider.select((m) => m?.id)),
       );
 });
 
@@ -113,22 +118,37 @@ final hayMovimientosProvider = StreamProvider<bool>(
       .observarHayMovimientos(ref.watch(libroActivoIdProvider)),
 );
 
-/// Cuentas y categorías por id, para mostrar movimientos.
+/// Cuentas, categorías y monedas por id, para mostrar movimientos.
 class Catalogo {
-  const Catalogo({required this.cuentas, required this.categorias});
+  Catalogo({
+    required this.cuentas,
+    required this.categorias,
+    required this.monedas,
+  }) : variasMonedas = {for (final c in cuentas.values) c.monedaId}.length > 1;
 
   final Map<String, Cuenta> cuentas;
   final Map<String, Categoria> categorias;
+  final Map<String, Moneda> monedas;
+
+  /// ¿Las cuentas usan más de una moneda? (entonces se muestra el código)
+  final bool variasMonedas;
+
+  /// Moneda de la cuenta (un movimiento se muestra en la de su cuenta).
+  Moneda? monedaDe(String cuentaId) => monedas[cuentas[cuentaId]?.monedaId];
 }
 
 final catalogoProvider = Provider<Catalogo?>((ref) {
   final gastos = ref.watch(categoriasProvider(TipoCategoria.gasto)).value;
   final ingresos = ref.watch(categoriasProvider(TipoCategoria.ingreso)).value;
   final saldos = ref.watch(saldosProvider).value;
-  if (gastos == null || ingresos == null || saldos == null) return null;
+  final monedas = ref.watch(monedasPorIdProvider);
+  if (gastos == null || ingresos == null || saldos == null || monedas.isEmpty) {
+    return null;
+  }
   return Catalogo(
     cuentas: {for (final c in saldos.cuentas) c.cuenta.id: c.cuenta},
     categorias: _porId([...gastos, ...ingresos]),
+    monedas: monedas,
   );
 });
 

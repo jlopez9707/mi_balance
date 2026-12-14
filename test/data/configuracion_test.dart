@@ -48,7 +48,7 @@ void main() {
 
     final saldos = await CuentasRepository(db).saldos(libroId);
     expect(saldos.cuentas.single.cuenta.nombre, 'Efectivo');
-    expect(saldos.total, 25000);
+    expect(saldos.totalDe(libro.monedaPrincipalId), 25000);
     expect(await db.select(db.categorias).get(), hasLength(2));
   });
 }

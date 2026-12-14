@@ -299,9 +299,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get monedaPEN => 'Sol peruano';
 
   @override
-  String get ajustesMoneda => 'Moneda';
-
-  @override
   String get monedaGuardar => 'Guardar';
 
   @override
@@ -313,7 +310,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get monedaDecimalesFijos =>
-      'Los decimales no se pueden cambiar después de la configuración inicial.';
+      'Los decimales no se pueden cambiar porque hay cuentas en esta moneda.';
 
   @override
   String get errorGuardar => 'No se pudo guardar. Intenta de nuevo.';
@@ -633,6 +630,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filtroAjustes => 'Ajustes de saldo';
+
+  @override
+  String get filtroMoneda => 'Moneda';
 
   @override
   String get filtroCuenta => 'Cuenta';
@@ -960,4 +960,100 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movQuitarParte => 'Quitar parte';
+
+  @override
+  String get ajustesMonedas => 'Monedas';
+
+  @override
+  String get monedaNueva => 'Nueva moneda';
+
+  @override
+  String get monedaEditar => 'Editar moneda';
+
+  @override
+  String get monedasAyuda =>
+      'Cada cuenta usa una moneda. Los saldos de monedas distintas se muestran por separado y no se convierten.';
+
+  @override
+  String get monedaPrincipal => 'Principal';
+
+  @override
+  String monedaRepetida(String codigo) {
+    return 'Ya existe una moneda con el código $codigo.';
+  }
+
+  @override
+  String monedaAhoraPrincipal(String codigo) {
+    return '$codigo es ahora la moneda principal.';
+  }
+
+  @override
+  String get monedaEliminarTitulo => '¿Eliminar moneda?';
+
+  @override
+  String get monedaEliminarMensaje =>
+      'La moneda dejará de aparecer en la lista.';
+
+  @override
+  String get monedaEliminada => 'Moneda eliminada';
+
+  @override
+  String get monedaEnUsoNoEliminar =>
+      'No se puede eliminar: es la moneda principal o alguna cuenta la usa.';
+
+  @override
+  String get monedaUsarPrincipal => 'Usar como principal';
+
+  @override
+  String get monedaPrincipalAyuda =>
+      'Es la moneda principal: la de las cuentas nuevas y la que se muestra primero. Cambiar su formato no convierte tus montos.';
+
+  @override
+  String get monedaAgregar => 'Agregar moneda';
+
+  @override
+  String get cuentaMoneda => 'Moneda';
+
+  @override
+  String get cuentaMonedaAyuda =>
+      'Los saldos de monedas distintas no se suman.';
+
+  @override
+  String get errTransferenciaOtraMoneda =>
+      'Solo puedes transferir entre cuentas de la misma moneda.';
+
+  @override
+  String movSinCuentaDestinoMoneda(String codigo) {
+    return 'No hay otra cuenta en $codigo. Por ahora solo se transfiere entre cuentas de la misma moneda.';
+  }
+
+  @override
+  String get cuentaMonedaConTransferencias =>
+      'La moneda no se puede cambiar porque la cuenta tiene transferencias con otras cuentas.';
+
+  @override
+  String get cuentaCambioMonedaTitulo => '¿Cambiar la moneda?';
+
+  @override
+  String cuentaCambioMonedaAviso(String origen, String destino) {
+    return 'Solo cambia la moneda de la cuenta: no se aplica ninguna tasa de cambio. El saldo y los movimientos conservan los mismos números (100 $origen pasan a ser 100 $destino).';
+  }
+
+  @override
+  String cuentaCambioMonedaRedondeo(String destino) {
+    return 'Como $destino usa menos decimales, los céntimos se redondearán.';
+  }
+
+  @override
+  String get cuentaCambiarMoneda => 'Cambiar moneda';
+
+  @override
+  String get errMontoMenorQueUnidad =>
+      'No se puede: algún monto quedaría en cero con los decimales de la nueva moneda.';
+
+  @override
+  String get cambiar => 'Cambiar';
+
+  @override
+  String get monedaElegirPrincipal => 'Moneda principal';
 }

@@ -84,24 +84,28 @@ class MovimientosRepository {
     String libroId, {
     required TipoMovimiento tipo,
     required Periodo periodo,
+    String? monedaId,
   }) =>
       _db.movimientosDao.observarPorCategoria(
         libroId,
         tipo: tipo,
         desde: periodo.desde.millisecondsSinceEpoch,
         hasta: periodo.hasta.millisecondsSinceEpoch,
+        monedaId: monedaId,
       );
 
   /// Ingresos y gastos por mes (RF-08).
   Stream<List<TotalesMes>> observarPorMes(
     String libroId,
-    List<Periodo> meses,
-  ) =>
+    List<Periodo> meses, {
+    String? monedaId,
+  }) =>
       _db.movimientosDao
           .observarMontosFechados(
             libroId,
             desde: meses.first.desde.millisecondsSinceEpoch,
             hasta: meses.last.hasta.millisecondsSinceEpoch,
+            monedaId: monedaId,
           )
           .map((montos) => agruparPorMes(montos, meses));
 
@@ -200,30 +204,44 @@ class MovimientosRepository {
   Future<void> eliminar(String id) =>
       _db.movimientosDao.marcarEliminado(id, ahora: _reloj());
 
-  /// Ingresos, gastos y ganancia neta del período [desde, hasta).
+  /// Ingresos, gastos y ganancia neta del período [desde, hasta). Con
+  /// [monedaId], solo de las cuentas en esa moneda (no se mezclan monedas).
   Future<ResumenPeriodo> resumen(
     String libroId, {
     required DateTime desde,
     required DateTime hasta,
-  }) async =>
-      calcularResumen(
-        await _db.movimientosDao.totales(
-          libroId,
-          desde: desde.millisecondsSinceEpoch,
-          hasta: hasta.millisecondsSinceEpoch,
-        ),
-      );
+    String? monedaId,
+  }) async {
+    var totales = await _db.movimientosDao.totales(
+      libroId,
+      desde: desde.millisecondsSinceEpoch,
+      hasta: hasta.millisecondsSinceEpoch,
+    );
+    if (monedaId != null) {
+      final cuentas =
+          await _db.cuentasDao.delLibro(libroId, incluirArchivadas: true);
+      final ids = {
+        for (final c in cuentas)
+          if (c.monedaId == monedaId) c.id,
+      };
+      totales = totales.where((t) => ids.contains(t.cuentaId)).toList();
+    }
+    return calcularResumen(totales);
+  }
 
   Stream<ResumenPeriodo> observarResumen(
     String libroId, {
     required DateTime desde,
     required DateTime hasta,
+    String? monedaId,
   }) async* {
-    yield await resumen(libroId, desde: desde, hasta: hasta);
+    Future<ResumenPeriodo> calcular() =>
+        resumen(libroId, desde: desde, hasta: hasta, monedaId: monedaId);
+    yield await calcular();
     await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onAllTables([_db.movimientos]),
+      TableUpdateQuery.onAllTables([_db.movimientos, _db.cuentas]),
     )) {
-      yield await resumen(libroId, desde: desde, hasta: hasta);
+      yield await calcular();
     }
   }
 
@@ -236,9 +254,12 @@ class MovimientosRepository {
       cuentaDestinoId: d.cuentaDestinoId,
       montosPartes: [for (final p in d.partes) p.monto],
     );
-    await _cuentas.exigir(d.cuentaId, d.libroId);
+    final origen = await _cuentas.exigir(d.cuentaId, d.libroId);
     if (d.cuentaDestinoId != null) {
-      await _cuentas.exigir(d.cuentaDestinoId!, d.libroId);
+      final destino = await _cuentas.exigir(d.cuentaDestinoId!, d.libroId);
+      if (destino.monedaId != origen.monedaId) {
+        throw const ReglaIncumplida(MotivoInvalido.transferenciaOtraMoneda);
+      }
     }
     final tipoCategoria = tipoCategoriaPara(d.tipo);
     final categoriaIds = [

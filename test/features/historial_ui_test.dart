@@ -65,7 +65,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(textoEn(tester, 'total_gastos_filtro'), '−Bs. 10,00');
+    expect(textoEn(tester, 'total_gastos_filtro_VES'), '−Bs. 10,00');
 
     // Las flechas del historial recorren los meses.
     await tocar(
@@ -76,7 +76,7 @@ void main() {
       ),
     );
     expect(filas(), findsNWidgets(2));
-    expect(textoEn(tester, 'total_gastos_filtro'), '−Bs. 45,00');
+    expect(textoEn(tester, 'total_gastos_filtro_VES'), '−Bs. 45,00');
   });
 
   testWidgets('búsqueda por nota y por categoría; sin resultados',
@@ -118,7 +118,7 @@ void main() {
 
     expect(filas(), findsNWidgets(3));
     expect(find.text('3 movimientos'), findsOneWidget);
-    expect(textoEn(tester, 'total_gastos_filtro'), '−Bs. 55,00');
+    expect(textoEn(tester, 'total_gastos_filtro_VES'), '−Bs. 55,00');
     expect(find.text('2'), findsOneWidget); // insignia: dos filtros
 
     // Quitar el filtro de tipo deja solo el de cuenta.

@@ -9,11 +9,15 @@ import '../../core/router/app_router.dart';
 import '../../core/settings/sesion_provider.dart';
 import '../../core/widgets/guia.dart';
 import '../../l10n/app_localizations.dart';
+import '../moneda/monedas_providers.dart';
 import '../movimientos/boton_nuevo_movimiento.dart';
+import '../movimientos/movimientos_providers.dart';
+import '../reportes/reportes_providers.dart';
 
 /// Contenedor con la barra de navegación inferior.
 ///
-/// Inicio, Movimientos y Reportes conservan su estado al cambiar de pestaña.
+/// Inicio, Movimientos y Reportes conservan sus pantallas al cambiar de
+/// pestaña (pero no sus filtros: ver abajo).
 /// Ajustes no: al salir de ella desde un submenú, vuelve a su pantalla
 /// principal (sus submenús son tareas cortas).
 ///
@@ -23,6 +27,10 @@ import '../movimientos/boton_nuevo_movimiento.dart';
 ///
 /// Atrás en la raíz de una pestaña lleva a Inicio; en Inicio hay que
 /// presionarlo dos veces seguidas para salir de la app.
+///
+/// Al salir de una pestaña, sus elecciones vuelven al inicio (decisión del
+/// autor): el mes y la moneda del resumen de Inicio, los filtros y la
+/// búsqueda del historial, y el período, tipo y moneda de los reportes.
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -53,6 +61,34 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void dispose() {
     _salirPendiente?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(HomeShell anterior) {
+    super.didUpdateWidget(anterior);
+    final antes = anterior.navigationShell.currentIndex;
+    if (antes != navigationShell.currentIndex) {
+      // Fuera de la construcción: Riverpod no deja cambiar estado durante ella.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reiniciarPestana(antes);
+      });
+    }
+  }
+
+  void _reiniciarPestana(int indice) {
+    switch (indice) {
+      case 0:
+        ref
+          ..invalidate(mesResumenProvider)
+          ..invalidate(monedaResumenElegidaProvider);
+      case 1:
+        ref.invalidate(filtroMovimientosProvider);
+      case 2:
+        ref
+          ..invalidate(periodoReportesProvider)
+          ..invalidate(tipoReporteProvider)
+          ..invalidate(monedaReportesElegidaProvider);
+    }
   }
 
   /// Atrás en la raíz de una pestaña (dentro de un submenú, el submenú se

@@ -650,12 +650,6 @@ abstract class AppLocalizations {
   /// **'Sol peruano'**
   String get monedaPEN;
 
-  /// No description provided for @ajustesMoneda.
-  ///
-  /// In es, this message translates to:
-  /// **'Moneda'**
-  String get ajustesMoneda;
-
   /// No description provided for @monedaGuardar.
   ///
   /// In es, this message translates to:
@@ -677,7 +671,7 @@ abstract class AppLocalizations {
   /// No description provided for @monedaDecimalesFijos.
   ///
   /// In es, this message translates to:
-  /// **'Los decimales no se pueden cambiar después de la configuración inicial.'**
+  /// **'Los decimales no se pueden cambiar porque hay cuentas en esta moneda.'**
   String get monedaDecimalesFijos;
 
   /// No description provided for @errorGuardar.
@@ -1274,6 +1268,12 @@ abstract class AppLocalizations {
   /// **'Ajustes de saldo'**
   String get filtroAjustes;
 
+  /// No description provided for @filtroMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get filtroMoneda;
+
   /// No description provided for @filtroCuenta.
   ///
   /// In es, this message translates to:
@@ -1819,6 +1819,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar parte'**
   String get movQuitarParte;
+
+  /// No description provided for @ajustesMonedas.
+  ///
+  /// In es, this message translates to:
+  /// **'Monedas'**
+  String get ajustesMonedas;
+
+  /// No description provided for @monedaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva moneda'**
+  String get monedaNueva;
+
+  /// No description provided for @monedaEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar moneda'**
+  String get monedaEditar;
+
+  /// No description provided for @monedasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada cuenta usa una moneda. Los saldos de monedas distintas se muestran por separado y no se convierten.'**
+  String get monedasAyuda;
+
+  /// No description provided for @monedaPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Principal'**
+  String get monedaPrincipal;
+
+  /// No description provided for @monedaRepetida.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una moneda con el código {codigo}.'**
+  String monedaRepetida(String codigo);
+
+  /// No description provided for @monedaAhoraPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'{codigo} es ahora la moneda principal.'**
+  String monedaAhoraPrincipal(String codigo);
+
+  /// No description provided for @monedaEliminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar moneda?'**
+  String get monedaEliminarTitulo;
+
+  /// No description provided for @monedaEliminarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'La moneda dejará de aparecer en la lista.'**
+  String get monedaEliminarMensaje;
+
+  /// No description provided for @monedaEliminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda eliminada'**
+  String get monedaEliminada;
+
+  /// No description provided for @monedaEnUsoNoEliminar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede eliminar: es la moneda principal o alguna cuenta la usa.'**
+  String get monedaEnUsoNoEliminar;
+
+  /// No description provided for @monedaUsarPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar como principal'**
+  String get monedaUsarPrincipal;
+
+  /// No description provided for @monedaPrincipalAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la moneda principal: la de las cuentas nuevas y la que se muestra primero. Cambiar su formato no convierte tus montos.'**
+  String get monedaPrincipalAyuda;
+
+  /// No description provided for @monedaAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar moneda'**
+  String get monedaAgregar;
+
+  /// No description provided for @cuentaMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get cuentaMoneda;
+
+  /// No description provided for @cuentaMonedaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Los saldos de monedas distintas no se suman.'**
+  String get cuentaMonedaAyuda;
+
+  /// No description provided for @errTransferenciaOtraMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes transferir entre cuentas de la misma moneda.'**
+  String get errTransferenciaOtraMoneda;
+
+  /// No description provided for @movSinCuentaDestinoMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay otra cuenta en {codigo}. Por ahora solo se transfiere entre cuentas de la misma moneda.'**
+  String movSinCuentaDestinoMoneda(String codigo);
+
+  /// No description provided for @cuentaMonedaConTransferencias.
+  ///
+  /// In es, this message translates to:
+  /// **'La moneda no se puede cambiar porque la cuenta tiene transferencias con otras cuentas.'**
+  String get cuentaMonedaConTransferencias;
+
+  /// No description provided for @cuentaCambioMonedaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cambiar la moneda?'**
+  String get cuentaCambioMonedaTitulo;
+
+  /// No description provided for @cuentaCambioMonedaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo cambia la moneda de la cuenta: no se aplica ninguna tasa de cambio. El saldo y los movimientos conservan los mismos números (100 {origen} pasan a ser 100 {destino}).'**
+  String cuentaCambioMonedaAviso(String origen, String destino);
+
+  /// No description provided for @cuentaCambioMonedaRedondeo.
+  ///
+  /// In es, this message translates to:
+  /// **'Como {destino} usa menos decimales, los céntimos se redondearán.'**
+  String cuentaCambioMonedaRedondeo(String destino);
+
+  /// No description provided for @cuentaCambiarMoneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar moneda'**
+  String get cuentaCambiarMoneda;
+
+  /// No description provided for @errMontoMenorQueUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede: algún monto quedaría en cero con los decimales de la nueva moneda.'**
+  String get errMontoMenorQueUnidad;
+
+  /// No description provided for @cambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get cambiar;
+
+  /// No description provided for @monedaElegirPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda principal'**
+  String get monedaElegirPrincipal;
 }
 
 class _AppLocalizationsDelegate

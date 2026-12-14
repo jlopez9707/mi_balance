@@ -7,8 +7,6 @@ import '../../core/router/app_router.dart';
 import '../../core/settings/moneda_activa_provider.dart';
 import '../../core/settings/tamano_fuente_provider.dart';
 import '../../core/settings/theme_mode_provider.dart';
-import '../../core/utils/dinero.dart';
-import '../../data/repositories/libros_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../respaldo/respaldo_providers.dart';
 
@@ -19,7 +17,7 @@ class AjustesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
-    final moneda = ref.watch(monedaActivaProvider).value;
+    final monedas = ref.watch(monedasProvider).value;
     final tamano = ref.watch(tamanoFuenteProvider);
     final ultimoRespaldo = ref.watch(estadoRespaldoProvider).value?.ultimo;
     final locale = Localizations.localeOf(context).toString();
@@ -44,14 +42,12 @@ class AjustesScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.payments_outlined),
-            title: Text(t.ajustesMoneda),
-            subtitle: moneda == null
+            title: Text(t.ajustesMonedas),
+            subtitle: monedas == null || monedas.isEmpty
                 ? null
-                : Text(
-                    '${moneda.codigo} · ${formatearMonto(123456, moneda.formato)}',
-                  ),
+                : Text(monedas.map((m) => m.codigo).join(' · ')),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(Rutas.ajustesMoneda),
+            onTap: () => context.go(Rutas.monedas),
           ),
           const Divider(),
           _Seccion(t.ajustesSeccionDatos),

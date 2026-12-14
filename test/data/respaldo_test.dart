@@ -61,7 +61,10 @@ void main() {
     await rOtro.restaurar(contenido);
 
     final saldosDespues = await otro.cuentas.saldos(e.libroId);
-    expect(saldosDespues.total, saldosAntes.total);
+    expect(
+      saldosDespues.totalesPorMoneda(),
+      saldosAntes.totalesPorMoneda(),
+    );
     expect(
       saldosDespues.saldoDe(e.efectivo),
       saldosAntes.saldoDe(e.efectivo),

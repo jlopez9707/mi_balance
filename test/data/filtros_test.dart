@@ -97,7 +97,7 @@ void main() {
     expect(await montos(f), unorderedEquals([100, 200, 1000]));
     final t = await totales(f);
     expect(t.cantidad, 3);
-    expect(t.gastos, 100 + 200 + 300);
+    expect(t.porMoneda[e.monedaId]!.gastos, 100 + 200 + 300);
   });
 
   test('búsqueda en la nota y en el nombre de la categoría', () async {
@@ -125,9 +125,10 @@ void main() {
 
     final t = await totales(FiltroMovimientos.vacio);
     expect(t.cantidad, 4);
-    expect(t.ingresos, 500);
-    expect(t.gastos, 100);
-    expect(t.neto, 400);
+    final r = t.porMoneda[e.monedaId]!;
+    expect(r.ingresos, 500);
+    expect(r.gastos, 100);
+    expect(r.gananciaNeta, 400);
   });
 
   test('ignora movimientos eliminados', () async {

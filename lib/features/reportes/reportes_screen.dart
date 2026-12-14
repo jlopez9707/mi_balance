@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../core/settings/moneda_activa_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/dinero.dart';
 import '../../core/widgets/colores.dart';
@@ -16,8 +15,10 @@ import '../../domain/enums.dart';
 import '../../domain/filtro_movimientos.dart';
 import '../../domain/reportes.dart';
 import '../../l10n/app_localizations.dart';
+import '../moneda/monedas_providers.dart';
 import '../movimientos/filtros_ui.dart';
 import '../movimientos/movimientos_providers.dart';
+import 'eje_grafico.dart';
 import 'reportes_providers.dart';
 
 /// Reportes (RF-08): torta por categoría y barras de ingresos vs. gastos por
@@ -29,7 +30,7 @@ class ReportesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final hayMovimientos = ref.watch(hayMovimientosProvider).value;
-    final formato = ref.watch(monedaActivaProvider).value?.formato;
+    final formato = ref.watch(monedaReportesProvider)?.formato;
 
     final Widget cuerpo;
     if (hayMovimientos == null || formato == null) {
@@ -69,19 +70,24 @@ class _CabeceraPeriodo extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Column(
         children: [
-          SegmentedButton<TipoPeriodo>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: TipoPeriodo.mes, label: Text(t.reportesMes)),
-              ButtonSegment(
-                value: TipoPeriodo.anio,
-                label: Text(t.reportesAnio),
-              ),
-            ],
-            selected: {periodo.tipo},
-            onSelectionChanged: (s) {
-              if (s.first != periodo.tipo) notifier.alternarMesAnio();
-            },
+          _FilaTipoYMoneda(
+            tipoPeriodo: SegmentedButton<TipoPeriodo>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: TipoPeriodo.mes,
+                  label: Text(t.reportesMes),
+                ),
+                ButtonSegment(
+                  value: TipoPeriodo.anio,
+                  label: Text(t.reportesAnio),
+                ),
+              ],
+              selected: {periodo.tipo},
+              onSelectionChanged: (s) {
+                if (s.first != periodo.tipo) notifier.alternarMesAnio();
+              },
+            ),
           ),
           SelectorPeriodo(
             key: const Key('selector_periodo_reportes'),
@@ -91,6 +97,61 @@ class _CabeceraPeriodo extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Mes/Año en la mitad izquierda y, con varias monedas, sus chips en la
+/// otra mitad; si no caben, debajo (decisión del autor).
+class _FilaTipoYMoneda extends ConsumerWidget {
+  const _FilaTipoYMoneda({required this.tipoPeriodo});
+
+  final Widget tipoPeriodo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enUso = ref.watch(monedasEnUsoProvider);
+    if (enUso.length < 2) return tipoPeriodo;
+    final seleccionada = ref.watch(monedaReportesProvider);
+    final elegir = ref.read(monedaReportesElegidaProvider.notifier).fijar;
+    const espacio = 8.0;
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final ancho = restricciones.maxWidth;
+        // Wrap: los chips quedan al lado si caben; si no, pasan abajo.
+        return Wrap(
+          key: const Key('selector_moneda_reportes'),
+          spacing: espacio,
+          runSpacing: espacio,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(width: (ancho - espacio) / 2, child: tipoPeriodo),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: ancho),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, m) in enUso.indexed)
+                      Padding(
+                        padding: EdgeInsets.only(left: i == 0 ? 0 : espacio),
+                        child: ChoiceChip(
+                          key: Key('moneda_${m.codigo}'),
+                          label: Text(m.codigo),
+                          tooltip: m.nombre,
+                          selected: m.id == seleccionada?.id,
+                          showCheckmark: false,
+                          onSelected: (_) => elegir(m.id),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -265,6 +326,9 @@ class _TarjetaCategorias extends ConsumerWidget {
                 periodo: periodo,
                 tipos: {tipo},
                 categoriaId: c.categoriaId,
+                monedaId: ref.read(monedasEnUsoProvider).length > 1
+                    ? ref.read(monedaReportesProvider)?.id
+                    : null,
               ),
             ),
           ),
@@ -393,8 +457,27 @@ class _TarjetaMeses extends ConsumerWidget {
       final maximo =
           meses.fold(0, (m, x) => math.max(m, math.max(x.ingresos, x.gastos)));
       final muchos = meses.length > 6;
-      final unidad = math.pow(10, formato.decimales);
-      final compacto = NumberFormat.compact(locale: locale);
+      // El eje trabaja en unidades de la moneda (no en la mínima) con un paso
+      // redondo; el tope es el primer múltiplo del paso sobre el máximo.
+      final unidad = math.pow(10, formato.decimales).toDouble();
+      final paso = pasoEje(maximo / unidad) * unidad;
+      final tope = (maximo / paso).ceil() * paso;
+      final etiquetas = [
+        for (var v = 0.0; v <= tope + paso / 2; v += paso)
+          etiquetaEje(v / unidad, locale),
+      ];
+      final estiloEje = theme.textTheme.labelSmall;
+      final anchoEje = etiquetas
+              .map(
+                (e) => (TextPainter(
+                  text: TextSpan(text: e, style: estiloEje),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
+                )..layout())
+                    .width,
+              )
+              .fold(0.0, math.max) +
+          12;
       final etiquetaMes =
           muchos ? DateFormat('MMMMM', locale) : DateFormat.MMM(locale);
 
@@ -413,11 +496,13 @@ class _TarjetaMeses extends ConsumerWidget {
           child: BarChart(
             key: const Key('grafico_meses'),
             BarChartData(
-              maxY: maximo * 1.15,
+              maxY: tope,
+              minY: 0,
               alignment: BarChartAlignment.spaceAround,
               borderData: FlBorderData(show: false),
               gridData: FlGridData(
                 drawVerticalLine: false,
+                horizontalInterval: paso,
                 getDrawingHorizontalLine: (_) => FlLine(
                   color: theme.colorScheme.outlineVariant,
                   strokeWidth: 1,
@@ -443,12 +528,14 @@ class _TarjetaMeses extends ConsumerWidget {
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 44,
+                    interval: paso,
+                    reservedSize: anchoEje,
                     getTitlesWidget: (valor, meta) => SideTitleWidget(
                       meta: meta,
                       child: Text(
-                        compacto.format(valor / unidad),
-                        style: theme.textTheme.labelSmall,
+                        etiquetaEje(valor / unidad, locale),
+                        style: estiloEje,
+                        maxLines: 1,
                       ),
                     ),
                   ),

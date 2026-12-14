@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../domain/enums.dart';
 import '../app_database.dart';
 
 part 'cuentas_dao.g.dart';
@@ -63,6 +64,20 @@ class CuentasDao extends DatabaseAccessor<AppDatabase> with _$CuentasDaoMixin {
       ..addColumns([movimientos.id])
       ..where(
         movimientos.eliminadoEn.isNull() &
+            (movimientos.cuentaId.equals(cuentaId) |
+                movimientos.cuentaDestinoId.equals(cuentaId)),
+      )
+      ..limit(1);
+    return await q.getSingleOrNull() != null;
+  }
+
+  /// ¿Alguna transferencia vigente sale de esta cuenta o llega a ella?
+  Future<bool> tieneTransferencias(String cuentaId) async {
+    final q = selectOnly(movimientos)
+      ..addColumns([movimientos.id])
+      ..where(
+        movimientos.eliminadoEn.isNull() &
+            movimientos.tipo.equalsValue(TipoMovimiento.transferencia) &
             (movimientos.cuentaId.equals(cuentaId) |
                 movimientos.cuentaDestinoId.equals(cuentaId)),
       )

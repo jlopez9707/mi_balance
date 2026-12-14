@@ -79,7 +79,7 @@ void main() {
 
     await atras(tester);
     expect(find.text('Nueva cuenta'), findsNothing);
-    expect(find.text('Moneda'), findsOneWidget); // raíz de Ajustes
+    expect(find.text('Monedas'), findsOneWidget); // raíz de Ajustes
     await atras(tester);
     expect(enInicio(tester), isTrue);
     expect(salidas(), 0);

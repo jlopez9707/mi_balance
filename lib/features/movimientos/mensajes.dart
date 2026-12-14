@@ -1,7 +1,7 @@
 import '../../domain/reglas.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Texto para el usuario de una regla incumplida al guardar un movimiento.
+/// Texto para el usuario de una regla incumplida al guardar.
 String mensajeRegla(MotivoInvalido motivo, AppLocalizations t) =>
     switch (motivo) {
       MotivoInvalido.montoNoPositivo ||
@@ -14,5 +14,8 @@ String mensajeRegla(MotivoInvalido motivo, AppLocalizations t) =>
       MotivoInvalido.divisionConUnaParte => t.errDivisionConUnaParte,
       MotivoInvalido.parteNoPositiva => t.errParteNoPositiva,
       MotivoInvalido.montoDemasiadoGrande => t.errMontoDemasiadoGrande,
+      MotivoInvalido.transferenciaOtraMoneda => t.errTransferenciaOtraMoneda,
+      MotivoInvalido.monedaConTransferencias => t.cuentaMonedaConTransferencias,
+      MotivoInvalido.montoMenorQueUnidad => t.errMontoMenorQueUnidad,
       _ => t.errorGuardar,
     };
